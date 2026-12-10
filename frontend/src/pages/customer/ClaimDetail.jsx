@@ -2,11 +2,12 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { ChevronLeftIcon, PaperClipIcon } from '@heroicons/react/24/outline';
+import { ChevronLeftIcon, PaperClipIcon, ScaleIcon } from '@heroicons/react/24/outline';
 import { claimAPI, decisionAPI } from '../../api';
 import { formatDate, formatDateTime, getErrorMessage } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
+import Modal from '../../components/ui/Modal';
 
 const ClaimDetail = () => {
   const { id } = useParams();
@@ -15,7 +16,10 @@ const ClaimDetail = () => {
   const [decisions, setDecisions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [appealModal, setAppealModal] = useState(false);
+  const [appealing, setAppealing] = useState(false);
   const { register, handleSubmit, reset } = useForm();
+  const appealForm = useForm();
 
   const load = async () => {
     const [claimRes, decRes] = await Promise.all([claimAPI.get(id), decisionAPI.byClaim(id)]);
@@ -37,6 +41,19 @@ const ClaimDetail = () => {
       reset();
       load();
     } catch (err) { toast.error(getErrorMessage(err)); } finally { setUploading(false); }
+  };
+
+  const onAppeal = async (formData) => {
+    setAppealing(true);
+    try {
+      await claimAPI.appeal(id, { reason: formData.reason });
+      toast.success('Appeal submitted for reconsideration');
+      setAppealModal(false);
+      appealForm.reset();
+      load();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally { setAppealing(false); }
   };
 
   if (loading) return <LoadingSpinner center size="lg" />;
@@ -136,11 +153,20 @@ const ClaimDetail = () => {
       {/* Decisions */}
       {decisions.length > 0 && (
         <div className="card">
-          <h2 className="font-semibold mb-3">Claim Decision</h2>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-semibold">Claim Decision</h2>
+            {claim.status === 'rejected' && (
+              <button onClick={() => setAppealModal(true)} className="btn-primary text-sm flex items-center gap-1">
+                <ScaleIcon className="w-4 h-4" /> Appeal Rejection
+              </button>
+            )}
+          </div>
           {decisions.map(d => (
-            <div key={d._id} className={`p-4 rounded-lg ${d.decision === 'approved' ? 'bg-green-50' : 'bg-red-50'}`}>
+            <div key={d._id} className={`p-4 rounded-lg mb-2 ${d.decision === 'approved' ? 'bg-green-50' : d.decision === 'rejected' ? 'bg-red-50' : 'bg-gray-50'}`}>
               <div className="flex items-center justify-between">
-                <span className={`font-semibold capitalize ${d.decision === 'approved' ? 'text-green-800' : 'text-red-800'}`}>{d.decision}</span>
+                <span className={`font-semibold capitalize ${d.decision === 'approved' ? 'text-green-800' : d.decision === 'rejected' ? 'text-red-800' : 'text-gray-800'}`}>
+                  {d.isAppeal ? 'Appeal — ' : ''}{d.decision === 'escalated' ? 'reconsideration requested' : d.decision}
+                </span>
                 <span className="text-xs text-gray-400">{formatDate(d.decisionDate)}</span>
               </div>
               <p className="text-sm mt-1">{d.reason}</p>
@@ -148,12 +174,34 @@ const ClaimDetail = () => {
                 <p className="text-sm font-medium mt-2 text-green-800">Approved Amount: ETB {Number(d.approvedAmount).toLocaleString()}</p>
               )}
               {d.decision === 'rejected' && d.appealDeadline && (
-                <p className="text-xs text-gray-500 mt-2">You may appeal before {formatDate(d.appealDeadline)}</p>
+                <p className="text-xs text-gray-500 mt-2">Appeal deadline: {formatDate(d.appealDeadline)}</p>
               )}
             </div>
           ))}
         </div>
       )}
+
+      {/* Appeal modal */}
+      <Modal isOpen={appealModal} onClose={() => { setAppealModal(false); appealForm.reset(); }} title={`Appeal Claim ${claim.claimNumber}`}>
+        <form onSubmit={appealForm.handleSubmit(onAppeal)} className="space-y-4">
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+            Explain why you believe the rejection was incorrect. A claims officer will reconsider your claim. Appeals are accepted within 30 days of the rejection.
+          </div>
+          <div>
+            <label className="label">Appeal Reason *</label>
+            <textarea
+              rows={4}
+              className="input"
+              placeholder="e.g. The repair estimate from the authorized garage confirms the damage was covered under my policy…"
+              {...appealForm.register('reason', { required: 'Reason is required', minLength: { value: 10, message: 'Please provide at least 10 characters' } })}
+            />
+          </div>
+          <div className="flex gap-3">
+            <button type="button" onClick={() => { setAppealModal(false); appealForm.reset(); }} className="btn-secondary flex-1">Cancel</button>
+            <button type="submit" disabled={appealing} className="btn-primary flex-1">{appealing ? 'Submitting…' : 'Submit Appeal'}</button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

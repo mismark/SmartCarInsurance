@@ -1,6 +1,7 @@
 const Settlement = require('../models/Settlement');
 const Claim = require('../models/Claim');
 const ClaimDecision = require('../models/ClaimDecision');
+const Garage = require('../models/Garage');
 const sendNotification = require('../utils/sendNotification');
 const AuditLog = require('../models/AuditLog');
 const { success, error } = require('../utils/apiResponse');
@@ -23,6 +24,15 @@ const processSettlement = async (req, res, next) => {
     const existing = await Settlement.findOne({ claim: claim._id, status: 'processed' });
     if (existing) return error(res, 'Settlement already processed for this claim', 400);
 
+    // FR-083: payment to eligible customers or authorized repair garages
+    let garage = null;
+    if (recipientType === 'garage') {
+      garage = await Garage.findById(garageId);
+      if (!garage || !garage.isAuthorized) {
+        return error(res, 'A valid, authorized garage must be selected for garage payments', 400);
+      }
+    }
+
     const settlement = await Settlement.create({
       claim: claim._id,
       decision: decision._id,
@@ -31,8 +41,8 @@ const processSettlement = async (req, res, next) => {
       finalPaymentAmount: decision.approvedAmount,
       paymentMethod,
       recipientType: recipientType || 'customer',
-      recipient: recipientType === 'customer' ? claim.customer._id : undefined,
-      garage: garageId || undefined,
+      recipient: recipientType === 'garage' ? undefined : claim.customer._id,
+      recipientGarage: recipientType === 'garage' ? garage._id : undefined,
       processedBy: req.user._id,
       status: 'processed',
       notes,
@@ -71,6 +81,7 @@ const getSettlements = async (req, res, next) => {
     const settlements = await Settlement.find(filter)
       .populate('claim', 'claimNumber')
       .populate('recipient', 'firstName lastName email')
+      .populate('recipientGarage', 'name city')
       .populate('processedBy', 'firstName lastName')
       .sort({ createdAt: -1 })
       .skip((page - 1) * limit)

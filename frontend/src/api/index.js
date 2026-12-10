@@ -64,6 +64,14 @@ export const paymentAPI = {
   get: (id) => api.get(`/payments/${id}`),
 };
 
+// Garages
+export const garageAPI = {
+  list: () => api.get('/garages'),
+  create: (data) => api.post('/garages', data),
+  update: (id, data) => api.put(`/garages/${id}`, data),
+  delete: (id) => api.delete(`/garages/${id}`),
+};
+
 // Claims
 export const claimAPI = {
   submit: (formData) => api.post('/claims', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
@@ -72,6 +80,7 @@ export const claimAPI = {
   uploadDocs: (id, formData) => api.post(`/claims/${id}/documents`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   requestInfo: (id, data) => api.put(`/claims/${id}/request-info`, data),
   assign: (id, data) => api.put(`/claims/${id}/assign`, data),
+  appeal: (id, data) => api.post(`/claims/${id}/appeal`, data),
 };
 
 // Assessments

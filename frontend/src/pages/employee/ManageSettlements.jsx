@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { settlementAPI, claimAPI } from '../../api';
+import { settlementAPI, claimAPI, garageAPI } from '../../api';
 import { formatDate, formatCurrency, getErrorMessage } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
@@ -10,20 +10,24 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 const ManageSettlements = () => {
   const [settlements, setSettlements] = useState([]);
   const [pendingClaims, setPendingClaims] = useState([]);
+  const [garages, setGarages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const { register, handleSubmit, reset } = useForm();
+  const { register, handleSubmit, reset, watch } = useForm({ defaultValues: { recipientType: 'customer' } });
+  const recipientType = watch('recipientType');
 
   const load = async () => {
     setLoading(true);
     try {
-      const [sRes, cRes] = await Promise.all([
+      const [sRes, cRes, gRes] = await Promise.all([
         settlementAPI.list(),
         claimAPI.list({ status: 'approved' }),
+        garageAPI.list().catch(() => ({ data: { data: [] } })),
       ]);
       setSettlements(sRes.data.data?.settlements || []);
       setPendingClaims(cRes.data.data?.claims || []);
+      setGarages(gRes.data.data || []);
     } catch { } finally { setLoading(false); }
   };
 
@@ -52,7 +56,7 @@ const ManageSettlements = () => {
           <table className="min-w-full divide-y divide-gray-100">
             <thead className="bg-gray-50 text-xs font-medium text-gray-500 uppercase">
               <tr>
-                {['Reference', 'Claim #', 'Amount', 'Method', 'Date', 'Status'].map(h => (
+                {['Reference', 'Claim #', 'Recipient', 'Amount', 'Method', 'Date', 'Status'].map(h => (
                   <th key={h} className="px-4 py-3 text-left">{h}</th>
                 ))}
               </tr>
@@ -62,6 +66,7 @@ const ManageSettlements = () => {
                 <tr key={s._id} className="hover:bg-gray-50">
                   <td className="px-4 py-3 text-sm font-mono">{s.transactionReference}</td>
                   <td className="px-4 py-3 text-sm">{s.claim?.claimNumber}</td>
+                  <td className="px-4 py-3 text-sm">{s.recipientGarage ? `🔧 ${s.recipientGarage?.name || 'Garage'}` : `${s.recipient?.firstName || ''} ${s.recipient?.lastName || ''}`.trim() || '—'}</td>
                   <td className="px-4 py-3 text-sm font-medium text-green-700">{formatCurrency(s.finalPaymentAmount)}</td>
                   <td className="px-4 py-3 text-sm capitalize">{s.paymentMethod?.replace('_', ' ')}</td>
                   <td className="px-4 py-3 text-sm">{formatDate(s.settlementDate)}</td>
@@ -93,10 +98,24 @@ const ManageSettlements = () => {
           <div>
             <label className="label">Recipient Type</label>
             <select className="input" {...register('recipientType')}>
-              <option value="customer">Customer</option>
-              <option value="garage">Authorized Garage</option>
+              <option value="customer">Customer (direct compensation)</option>
+              <option value="garage">Authorized Repair Garage (direct garage payment)</option>
             </select>
           </div>
+          {recipientType === 'garage' && (
+            <div>
+              <label className="label">Authorized Garage *</label>
+              <select className="input" {...register('garageId', { required: 'Select a garage' })}>
+                <option value="">— Select garage —</option>
+                {garages.map(g => (
+                  <option key={g._id} value={g._id}>{g.name} — {g.city}{g.isAuthorized ? '' : ' (not authorized)'}</option>
+                ))}
+              </select>
+              {garages.length === 0 && (
+                <p className="text-xs text-gray-400 mt-1">No garages available. Ask an administrator to add authorized garages.</p>
+              )}
+            </div>
+          )}
           <div>
             <label className="label">Notes</label>
             <textarea rows={2} className="input" {...register('notes')} />

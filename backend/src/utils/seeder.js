@@ -5,13 +5,14 @@ const User = require('../models/User');
 const Customer = require('../models/Customer');
 const InsuranceProduct = require('../models/InsuranceProduct');
 const Vehicle = require('../models/Vehicle');
+const Garage = require('../models/Garage');
 
 const seed = async () => {
   await connectDB();
   console.log('Connected to DB, seeding...');
 
   // Clear
-  await Promise.all([User.deleteMany(), Customer.deleteMany(), InsuranceProduct.deleteMany(), Vehicle.deleteMany()]);
+  await Promise.all([User.deleteMany(), Customer.deleteMany(), InsuranceProduct.deleteMany(), Vehicle.deleteMany(), Garage.deleteMany()]);
 
   // Create admin
   const admin = await User.create({ firstName: 'System', lastName: 'Admin', email: 'admin@smartcar.com', password: 'Admin@1234', role: 'admin', phone: '+251911000001' });
@@ -74,6 +75,15 @@ const seed = async () => {
   // Create vehicles
   await Vehicle.create({ owner: customer1._id, registrationNumber: 'AA-12345', manufacturer: 'Toyota', model: 'Corolla', year: 2020, vehicleType: 'sedan', estimatedValue: 1200000, color: 'White', fuelType: 'petrol', verificationStatus: 'verified', verifiedBy: underwriter._id, verifiedAt: new Date(), registeredBy: customer1._id });
   await Vehicle.create({ owner: customer2._id, registrationNumber: 'DD-54321', manufacturer: 'Hyundai', model: 'Tucson', year: 2019, vehicleType: 'suv', estimatedValue: 1800000, color: 'Silver', fuelType: 'diesel', verificationStatus: 'verified', verifiedBy: underwriter._id, verifiedAt: new Date(), registeredBy: customer2._id });
+
+  // Create authorized garages (FR-083)
+  await Garage.insertMany([
+    { name: 'Addis Auto Service Center', address: 'Bole Sub-City, Addis Ababa', city: 'Addis Ababa', phone: '+251116123456', email: 'addisauto@example.com', contactPerson: 'Tesfaye Girma', isAuthorized: true, specializations: ['Body Repair', 'Painting', 'Engine'] },
+    { name: 'Capital Motors Garage', address: 'Kirkos Sub-City, Addis Ababa', city: 'Addis Ababa', phone: '+251116234567', email: 'capitalmotors@example.com', contactPerson: 'Hiwot Bekele', isAuthorized: true, specializations: ['Mechanical', 'Electrical', 'Suspension'] },
+    { name: 'National Auto Workshop', address: 'Kolfe Keraniyo, Addis Ababa', city: 'Addis Ababa', phone: '+251116345678', email: 'nationalauto@example.com', contactPerson: 'Dawit Solomon', isAuthorized: true, specializations: ['Accident Repair', 'Bodywork', 'Glass Replacement'] },
+    { name: 'Ethio-German Garage', address: 'Yeka Sub-City, Addis Ababa', city: 'Addis Ababa', phone: '+251116456789', email: 'ethiogerman@example.com', contactPerson: 'Meron Alemu', isAuthorized: true, specializations: ['German Vehicles', 'Engine Overhaul'] },
+    { name: 'Dire Dawa Auto Repair', address: 'Kezira, Dire Dawa', city: 'Dire Dawa', phone: '+251252345678', email: 'ddauto@example.com', contactPerson: 'Ahmed Hassan', isAuthorized: true, specializations: ['General Repairs', 'Body Work'] },
+  ]);
 
   console.log('\n✅ Seed complete! Login credentials:');
   console.log('  Admin:            admin@smartcar.com        / Admin@1234');

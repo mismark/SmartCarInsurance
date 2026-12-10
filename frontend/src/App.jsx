@@ -24,6 +24,7 @@ import Products from './pages/customer/Products';
 import SubmitClaim from './pages/customer/SubmitClaim';
 import Claims from './pages/customer/Claims';
 import ClaimDetail from './pages/customer/ClaimDetail';
+import PolicyDetail from './pages/customer/PolicyDetail';
 
 // Employee / Admin
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
@@ -62,6 +63,7 @@ const App = () => {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/vehicles" element={<Vehicles />} />
         <Route path="/policies" element={<Policies />} />
+        <Route path="/policies/:id" element={<PolicyDetail />} />
         <Route path="/products" element={<Products />} />
         <Route path="/claims" element={<ClaimsRouter />} />
         <Route path="/claims/submit" element={<SubmitClaim />} />
