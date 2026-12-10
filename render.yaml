@@ -1,0 +1,52 @@
+services:
+  # ── Backend API ────────────────────────────────────────────────────────────
+  - type: web
+    name: smartcar-insure-backend
+    env: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: MONGO_URI
+        sync: false           # set manually in Render dashboard
+      - key: JWT_SECRET
+        sync: false           # set manually in Render dashboard
+      - key: JWT_EXPIRE
+        value: 7d
+      - key: AI_SERVICE_URL
+        sync: false           # set to your Render AI service URL after deploy
+      - key: UPLOAD_PATH
+        value: ./uploads
+      - key: MAX_FILE_SIZE
+        value: 10485760
+      - key: FRONTEND_URL
+        sync: false           # set to your Vercel URL after deploy
+      - key: EMAIL_HOST
+        value: smtp.gmail.com
+      - key: EMAIL_PORT
+        value: 587
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      - key: EMAIL_FROM
+        value: "SmartCar Insure <noreply@smartcarinsure.com>"
+
+  # ── AI Service ─────────────────────────────────────────────────────────────
+  - type: web
+    name: smartcar-insure-ai
+    env: python
+    plan: free
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: python start.py
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 10000
