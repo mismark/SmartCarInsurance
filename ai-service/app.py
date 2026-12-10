@@ -183,19 +183,15 @@ def analyze_claim(f: ClaimFeatures):
     # SHAP-style feature importance
     if _model is not None:
         try:
-            import shap
-            explainer = shap.TreeExplainer(_model)
+            import shap as _shap
+            explainer = _shap.TreeExplainer(_model)
             shap_values = explainer.shap_values(X)
             # Handle SHAP output shapes across versions:
-            # - list of arrays (old API): [class0, class1]
-            # - 3D array (new API): (n_samples, n_features, n_classes)
-            # - 2D array: single-output model
             if isinstance(shap_values, list):
                 vals = np.asarray(shap_values[1])[0]
             else:
                 sv = np.asarray(shap_values)
                 if sv.ndim == 3:
-                    # positive-class SHAP values for the single sample
                     vals = sv[0, :, -1] if sv.shape[-1] >= 2 else sv[0, :, 0]
                 else:
                     vals = sv[0]
