@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+
+# Environment and secrets
+backend/.env
+.env
+.env.local
+
+# Build outputs
+frontend/dist/
+
+# Uploaded user content (runtime data)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db

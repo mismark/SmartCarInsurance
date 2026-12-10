@@ -1,0 +1,1236 @@
+Software Requirements Specification (SRS)
+SmartCar Insure: An Intelligent Motor Insurance Management System with Explainable Claims Support
+Software requirements document
+Version 1.0
+
+Project institution: Bahir Dar University
+
+Faculty: Computing
+
+Program: Information Systems
+
+Project type: Final-year undergraduate project
+
+Proposed technology: MERN Stack + Python AI Services
+
+Platforms: Web application and Android mobile application
+
+Primary domain: Motor Insurance Management
+
+This SRS defines the functional and non-functional requirements, system users, business rules, workflows, data requirements, interfaces, and security requirements of SmartCar Insure.
+
+It is designed as a foundation for system analysis, database design, implementation, and testing. It also complements the Bahir Dar University Requirement Design Document template, which requires architectural design, component modeling, deployment modeling, class modeling, persistence modeling, user-interface design, and access control. Annex_II_Documentation_template_For_Requirement_Design_DocumentR.pdf
+
+Chapter One: Introduction
+1.1 Purpose
+The purpose of this Software Requirements Specification is to describe the requirements of SmartCar Insure, an intelligent motor insurance management system that automates motor insurance operations and provides AI-supported document verification and explainable claim assessment.
+
+The document establishes what the system should do, how different users interact with it, what information it manages, and the conditions under which it operates.
+
+It will serve as a reference for:
+- System developers.
+- System analysts.
+- Database designers.
+- UI/UX designers.
+- Software testers.
+- Project supervisors.
+- Insurance domain stakeholders.
+1.2 Project overview
+SmartCar Insure is a centralized motor insurance platform that enables insurance companies to manage customers, vehicles, policies, premiums, payments, documents, accident reports, insurance claims, and claim settlements.
+
+The system provides a website for customers and insurance employees and a mobile application for customers and authorized field employees.
+
+Its intelligent features include:
+1. OCR-based document information extraction.
+2. Document validity and consistency checking.
+3. Suspicious document and alteration detection.
+4. Claim fraud-risk identification.
+5. Explainable AI-based claim assessment.
+6. AI-generated explanations for claim assessment recommendations.
+The system connects the different departments of an insurance company through a shared information platform.
+1.3 Problem statement
+Traditional motor insurance operations can involve paper-based documents, manual information entry, separate departmental records, and time-consuming claim assessment procedures.
+
+These processes may create challenges such as:
+- Repeated entry of customer and vehicle information.
+- Difficulty verifying customer and vehicle documents.
+- Delays in accident reporting and claim processing.
+- Difficulty tracking claims across departments.
+- Inconsistencies between customer, police, and surveyor reports.
+- Limited visibility into insurance policy and payment information.
+- Difficulty identifying suspicious or potentially manipulated documents.
+- Limited transparency in claim assessment decisions.
+SmartCar Insure aims to address these problems through centralized insurance management, automated verification, digital reporting, and explainable AI-assisted claim assessment.
+1.4 General objective
+To design and develop an intelligent web-based and mobile-based motor insurance management system that automates insurance operations and supports reliable, transparent claim assessment through document verification and Explainable AI.
+1.5 Specific objectives
+1. Develop a customer registration and management module.
+2. Develop a vehicle registration and ownership management module.
+3. Implement third-party and comprehensive insurance policy management.
+4. Automate premium calculation and payment recording.
+5. Develop digital policy issuance and renewal functionality.
+6. Implement insurance document storage and verification.
+7. Develop accident reporting and claims management.
+8. Integrate police reports and surveyor assessments into claim processing.
+9. Implement AI-supported document authenticity and consistency checks.
+10. Develop a machine-learning-based suspicious claim identification module.
+11. Integrate Explainable AI to explain claim assessment recommendations.
+12. Implement finance and claim settlement management.
+13. Provide role-based access control for all system users.
+14. Develop management dashboards and operational reports.
+1.6 Scope of the system
+In scope
+- Customer registration and identity information management.
+- Driving licence information management.
+- Vehicle registration and ownership records.
+- Vehicle inspection.
+- Insurance product and policy management.
+- Third-party and comprehensive insurance.
+- Premium calculation and subscription.
+- Payment recording and verification.
+- Insurance certificate generation.
+- Policy renewal and expiry notifications.
+- Legal document management.
+- OCR and document verification.
+- Accident reporting.
+- Police report management.
+- Claim investigation and assessment.
+- Surveyor and engineer reporting.
+- AI-assisted claim risk assessment.
+- Explainable AI recommendations.
+- Claim approval and rejection workflows.
+- Financial settlement.
+- Branch management.
+- Employee and role management.
+- Website and mobile application.
+- Audit trails and management reports.
+Out of scope for the initial implementation
+- Direct integration with every Ethiopian government database without authorized API access.
+- Fully automated legal decisions on fraudulent documents.
+- Automatic claim rejection without human review.
+- Autonomous vehicle damage repair.
+- Direct integration with all banks and payment providers.
+- Nationwide real-time police database integration where no authorized interface exists.
+These can be considered future extensions.
+1.7 Definitions and acronyms
+Term	Definition
+SRS	Software Requirements Specification
+AI	Artificial Intelligence
+XAI	Explainable Artificial Intelligence
+OCR	Optical Character Recognition
+VIN	Vehicle Identification Number
+RBAC	Role-Based Access Control
+JWT	JSON Web Token
+API	Application Programming Interface
+UI	User Interface
+UX	User Experience
+Claim	A formal request for insurance compensation
+Premium	Amount paid for insurance coverage
+Policy	Contract between insurer and policyholder
+Surveyor	Person who inspects and assesses vehicle condition or damage
+Fraud risk	Indication of potentially suspicious activity requiring investigation
+
+
+Chapter Two: Overall System Description
+2.1 Product perspective
+SmartCar Insure is a new centralized application consisting of interconnected modules.
+System context diagram
+External system users
+
+Customer · Branch employee · Claims officer · Surveyor · Police report provider · Finance officer · Authorized manager · System administrator
+
+Requests, information, reports and decisions
+SMARTCAR INSURE
+Customer management
+
+Vehicle management
+
+Policy management
+
+Payment management
+
+Document verification
+
+Claims management
+
+AI and XAI support
+
+Reports and analytics
+
+
+
+
+External services
+Payment gateway · SMS/email service · Authorized identity/vehicle verification services · Secure document storage
+
+2.2 Product functions
+The system consists of the following major functional modules.
+Module	Main function
+Authentication	User registration, login and access control
+Customer management	Customer profiles and identity records
+Vehicle management	Vehicle details and ownership
+Inspection	Vehicle condition and damage assessment
+Insurance management	Insurance products, policies and coverage
+Premium management	Premium calculation and subscription
+Payment management	Premium payment and settlement recording
+Document management	Document upload, storage and verification
+Accident management	Accident reporting and evidence collection
+Police report management	Accident report submission and verification
+Claims management	Claim submission, investigation and processing
+AI verification	Document analysis and inconsistency detection
+Explainable AI	Explanation of AI-generated claim recommendations
+Finance	Financial transactions and settlement
+Notification	Alerts, reminders and communication
+Administration	Branches, users, roles and configuration
+Reporting	Operational and financial analytics
+
+2.3 User classes and characteristics
+The system will support the following user categories.
+ID	User	Description
+U01	Customer	Purchases insurance and submits claims
+U02	Branch employee	Assists with registration and insurance operations
+U03	Claims officer	Investigates and processes claims
+U04	Engineer/surveyor	Inspects vehicles and assesses damages
+U05	Police report provider	Submits or verifies authorized accident reports
+U06	Finance officer	Manages payments and settlements
+U07	Claims manager	Reviews and authorizes claim decisions
+U08	Business administrator	Supervises insurance operations
+U09	System administrator	Manages technical system operations
+
+A user may hold multiple explicitly assigned roles if the organization permits it, but sensitive duties should have separation-of-duty controls.
+2.4 Operating environment
+Component	Environment
+Website	Modern web browsers
+Mobile application	Android smartphones
+Frontend	React.js
+Mobile frontend	React Native
+Backend	Node.js and Express.js
+Database	MongoDB
+AI services	Python and FastAPI
+Document processing	OCR and OpenCV
+Machine learning	Scikit-learn
+Explainability	SHAP
+File storage	Secure cloud or object storage
+Communication	HTTPS and REST APIs
+
+2.5 Assumptions and dependencies
+1. Users have internet access to use the online system.
+2. Customers provide accurate registration information.
+3. The insurance company supplies approved insurance products and premium calculation rules.
+4. Authorized employees are responsible for verifying sensitive records.
+5. Payment gateways provide transaction confirmation through supported interfaces.
+6. Police and government verification services are used only where authorized access exists.
+7. AI performance depends on the quality and availability of training and validation data.
+8. Customers and employees have appropriate devices to access the system.
+9. The company defines policy coverage, exclusions and approval authority.
+2.6 General constraints
+- Personal information must be protected.
+- Financial operations must be traceable.
+- Claim decisions must follow company authorization rules.
+- AI predictions must not replace authorized human decisions.
+- The system must not claim official document verification when only image-based analysis has been performed.
+- All sensitive operations must have audit records.
+
+Chapter Three: Functional Requirements
+The functional requirements describe the operations the system must perform.
+
+Each requirement has a unique identification number to support implementation and testing.
+3.1 Authentication and user management
+FR-001: User registration
+
+The system shall allow customers to create accounts by providing their required personal and contact information.
+
+FR-002: User login
+
+The system shall authenticate users using their registered email or phone number and password.
+
+FR-003: Password security
+
+The system shall securely store passwords using an appropriate password-hashing algorithm.
+
+FR-004: Password recovery
+
+The system shall allow users to recover or reset forgotten passwords through an approved verification mechanism.
+
+FR-005: Role assignment
+
+The system shall allow authorized administrators to assign roles and permissions to employees.
+
+FR-006: Account management
+
+The system shall allow authorized administrators to activate, suspend, and deactivate accounts.
+
+FR-007: Session management
+
+The system shall manage user sessions and expire invalid or expired authentication tokens.
+
+FR-008: Multi-factor authentication
+
+The system should support additional authentication for sensitive employee and administrative accounts.
+3.2 Customer management
+FR-009: Customer profile creation
+
+The system shall maintain a customer profile containing:
+- Customer ID.
+- Full name.
+- Gender, where required.
+- Date of birth.
+- National ID type and number.
+- Phone number.
+- Email address.
+- Residential address.
+- Occupation, where required.
+- Emergency contact, where required.
+FR-010: Driving licence information
+
+The system shall store:
+- Licence number.
+- Licence category.
+- Issuing authority.
+- Issue date.
+- Expiry date.
+- Uploaded licence document.
+FR-011: Customer document upload
+
+The system shall allow customers or authorized employees to upload identification documents.
+
+FR-012: Customer verification
+
+The system shall compare customer-entered information with extracted document information and identify inconsistencies.
+
+FR-013: Customer profile update
+
+The system shall allow customers to update permitted personal information.
+
+FR-014: Customer history
+
+The system shall maintain customer insurance, policy, payment and claim histories.
+3.3 Vehicle management
+FR-015: Vehicle registration
+
+The system shall allow customers and authorized branch employees to register vehicles.
+
+FR-016: Vehicle information
+
+The system shall maintain the following information:
+- Vehicle ID.
+- Registration/plate number.
+- VIN/chassis number.
+- Engine number.
+- Make.
+- Model.
+- Manufacturing year.
+- Vehicle type.
+- Colour.
+- Fuel type.
+- Engine capacity.
+- Transmission type.
+- Seating capacity.
+- Vehicle usage.
+- Vehicle value.
+- Registration certificate details.
+FR-017: Vehicle-owner association
+
+The system shall associate each vehicle with one or more ownership records over time and identify the current registered owner.
+
+FR-018: Duplicate vehicle checking
+
+The system shall check vehicle identifiers to detect duplicate registrations.
+
+FR-019: Vehicle document verification
+
+The system shall compare the vehicle registration document with stored vehicle information.
+
+FR-020: Vehicle inspection
+
+The system shall allow authorized surveyors to submit vehicle inspection reports.
+
+FR-021: Vehicle history
+
+The system shall maintain historical vehicle ownership, policy, inspection and claim information.
+3.4 Insurance product and policy management
+FR-022: Insurance product management
+
+The system shall allow authorized employees to configure available insurance products.
+
+FR-023: Third-party insurance
+
+The system shall support third-party motor insurance products.
+
+FR-024: Comprehensive insurance
+
+The system shall support comprehensive motor insurance products.
+
+FR-025: Policy selection
+
+The system shall allow customers to select an insurance product for an eligible registered vehicle.
+
+FR-026: Premium calculation
+
+The system shall calculate premiums using company-approved pricing rules.
+
+FR-027: Premium breakdown
+
+The system shall display the premium amount and applicable charges before purchase confirmation.
+
+FR-028: Policy issuance
+
+The system shall generate a unique policy number and insurance certificate after all required checks, approvals and payment conditions are satisfied.
+
+FR-029: Policy activation
+
+The system shall activate policies according to approved underwriting and payment rules.
+
+FR-030: Policy renewal
+
+The system shall allow eligible customers to renew their policies.
+
+FR-031: Policy expiry
+
+The system shall identify expired policies and update their status.
+
+FR-032: Policy suspension and cancellation
+
+The system shall allow authorized employees to suspend or cancel policies according to company procedures.
+
+FR-033: Policy history
+
+The system shall maintain policy changes, renewals and status history.
+
+FR-034: Coverage verification
+
+The system shall determine whether an accident falls within the policy's effective period and configured coverage conditions.
+3.5 Payment and finance management
+FR-035: Premium payment
+
+The system shall allow customers to pay premiums through available payment channels.
+
+FR-036: Payment recording
+
+The system shall record payment reference, amount, date, payment channel and transaction status.
+
+FR-037: Payment verification
+
+The system shall verify payment through a trusted gateway confirmation or authorized finance officer.
+
+FR-038: Payment receipt
+
+The system shall generate a payment receipt after successful confirmation.
+
+FR-039: Payment history
+
+The system shall maintain customer and policy payment histories.
+
+FR-040: Settlement management
+
+The system shall allow finance officers to process authorized claim settlement transactions.
+
+FR-041: Financial reporting
+
+The system shall generate premium collection, outstanding payment and claim settlement reports.
+3.6 Document management and verification
+FR-042: Document upload
+
+The system shall allow authorized users to upload supported document formats.
+
+FR-043: Document categorization
+
+The system shall classify uploaded documents into categories such as national ID, driving licence, vehicle registration, police report, surveyor report and repair invoice.
+
+FR-044: OCR processing
+
+The system shall extract relevant text and information from supported document images.
+
+FR-045: Document expiry validation
+
+The system shall identify expired documents based on extracted dates and applicable rules.
+
+FR-046: Information consistency checking
+
+The system shall compare extracted information against customer, vehicle, policy and claim records.
+
+FR-047: Suspicious document analysis
+
+The system shall analyze supported documents for indicators of possible manipulation or alteration.
+
+FR-048: Duplicate document detection
+
+The system shall identify previously submitted documents using appropriate identifiers and file comparison techniques.
+
+FR-049: Verification result
+
+The system shall produce a verification status such as Verified, Suspicious, Expired, Information Mismatch, Unverifiable or Manual Review.
+
+FR-050: Human document review
+
+The system shall allow authorized employees to review flagged documents and record their decisions.
+
+FR-051: Document verification history
+
+The system shall maintain verification results, timestamps, reviewer information and supporting explanations.
+3.7 Accident reporting
+FR-052: Accident submission
+
+The system shall allow customers to submit accident reports through the website or mobile application.
+
+FR-053: Accident details
+
+The system shall collect accident date, time, location, description and involved vehicle information.
+
+FR-054: Evidence upload
+
+The system shall allow customers to upload photographs, videos and supporting documents.
+
+FR-055: Third-party information
+
+The system shall allow customers to submit information about other involved vehicles and parties where applicable.
+
+FR-056: Claim reference generation
+
+The system shall generate a unique claim reference for every successfully submitted claim.
+
+FR-057: Accident report tracking
+
+The system shall allow customers to track accident and claim processing status.
+3.8 Police report management
+FR-058: Police report submission
+
+The system shall allow authorized police report providers or employees to submit accident reports.
+
+FR-059: Police report information
+
+The system shall store report number, station, reporting officer, accident date, location and involved vehicle information.
+
+FR-060: Police report verification
+
+The system shall allow authorized employees to verify the source and contents of police reports.
+
+FR-061: Report comparison
+
+The system shall compare police report details with customer accident reports.
+
+FR-062: Discrepancy identification
+
+The system shall identify inconsistencies in accident dates, locations, vehicles and involved parties.
+
+FR-063: Police report history
+
+The system shall maintain submitted and verified police report records.
+3.9 Claims management
+FR-064: Claim creation
+
+The system shall create a claim record from an eligible accident report.
+
+FR-065: Policy eligibility checking
+
+The system shall check whether the associated policy was active on the accident date and whether the reported event may be covered.
+
+FR-066: Claim assignment
+
+The system shall allow authorized claims managers to assign claims to claims officers.
+
+FR-067: Claim investigation
+
+The system shall allow claims officers to review documents, reports, evidence and claim history.
+
+FR-068: Additional document requests
+
+The system shall allow claims officers to request additional evidence from customers.
+
+FR-069: Surveyor assignment
+
+The system shall allow claims managers to assign surveyors to vehicle inspection tasks.
+
+FR-070: Claim assessment
+
+The system shall allow claims officers to record claim assessments and recommendations.
+
+FR-071: Claim approval
+
+The system shall allow authorized officers to approve claims.
+
+FR-072: Claim rejection
+
+The system shall allow authorized officers to reject claims with recorded reasons and applicable policy grounds.
+
+FR-073: Further investigation
+
+The system shall allow claims to be returned for additional investigation.
+
+FR-074: Claim tracking
+
+The system shall allow customers and authorized employees to view permitted claim statuses.
+
+FR-075: Claim closure
+
+The system shall allow authorized employees to close claims after settlement or another approved final outcome.
+3.10 Engineer and surveyor management
+FR-076: Surveyor assignment
+
+The system shall allow authorized managers to assign surveyors to claims.
+
+FR-077: Inspection scheduling
+
+The system shall allow surveyors and authorized employees to record inspection schedules.
+
+FR-078: Damage assessment
+
+The system shall allow surveyors to record damaged components, damage severity and estimated repair costs.
+
+FR-079: Photograph submission
+
+The system shall allow surveyors to upload inspection photographs.
+
+FR-080: Survey report submission
+
+The system shall allow surveyors to submit signed or authenticated inspection reports.
+
+FR-081: Assessment review
+
+The system shall allow claims officers to review surveyor reports.
+3.11 AI-assisted claim assessment and Explainable AI
+FR-082: Claim data analysis
+
+The system shall analyze relevant customer, vehicle, policy, accident, police, surveyor and historical claim information.
+
+FR-083: Suspicious claim identification
+
+The system shall identify claim records that contain suspicious patterns or inconsistencies.
+
+FR-084: Risk scoring
+
+The system shall generate an experimental or validated claim risk score based on the selected model and available data.
+
+FR-085: Explainable recommendations
+
+The system shall provide explanations of the factors influencing AI-generated recommendations.
+
+FR-086: Supporting evidence
+
+The system shall display the relevant records and discrepancies associated with an AI recommendation.
+
+FR-087: AI recommendation categories
+
+The system shall support recommendations such as:
+- No significant issue detected.
+- Further document verification.
+- Further investigation.
+- Manual assessment required.
+FR-088: Human decision control
+
+The system shall require authorized human review for final claim approval and rejection.
+
+FR-089: AI result history
+
+The system shall store the model version, prediction, relevant explanation, timestamp and reviewing officer.
+
+FR-090: Model performance monitoring
+
+The system should allow administrators or authorized analysts to review model performance and update models through a controlled process.
+3.12 Notification management
+FR-091: Registration notification
+
+The system shall notify customers after successful registration.
+
+FR-092: Payment notification
+
+The system shall notify customers after successful payment confirmation.
+
+FR-093: Policy notification
+
+The system shall notify customers when policies are issued, approaching expiry or renewed.
+
+FR-094: Claim notification
+
+The system shall notify customers when claim statuses change.
+
+FR-095: Document notification
+
+The system shall notify customers when documents are missing, expired or require resubmission.
+
+FR-096: Employee notification
+
+The system shall notify assigned employees when new tasks or reports are received.
+3.13 Branch and administration management
+FR-097: Branch registration
+
+The system shall allow authorized administrators to create and manage branch records.
+
+FR-098: Employee registration
+
+The system shall allow administrators to register employees and assign them to branches.
+
+FR-099: Branch-based access
+
+The system shall restrict access to branch-specific information according to assigned permissions.
+
+FR-100: Administrative configuration
+
+The system shall allow authorized administrators to manage system configuration and insurance business settings.
+
+FR-101: Audit management
+
+The system shall record important user activities and administrative changes.
+3.14 Reports and analytics
+FR-102: Customer reports
+
+The system shall generate customer registration and customer history reports.
+
+FR-103: Vehicle reports
+
+The system shall generate vehicle registration and ownership reports.
+
+FR-104: Policy reports
+
+The system shall generate active, expired, suspended and cancelled policy reports.
+
+FR-105: Premium reports
+
+The system shall generate premium collection reports.
+
+FR-106: Claims reports
+
+The system shall generate submitted, pending, approved, rejected and settled claim reports.
+
+FR-107: Survey reports
+
+The system shall generate vehicle inspection and damage assessment reports.
+
+FR-108: Fraud-risk reports
+
+The system shall generate reports on suspicious documents, flagged claims and investigation outcomes.
+
+FR-109: Branch performance reports
+
+The system shall generate branch-based operational reports.
+
+FR-110: Management dashboard
+
+The system shall display summarized insurance, financial and claims information to authorized management users.
+
+Chapter Four: Non-Functional Requirements
+Non-functional requirements define the quality attributes and operating conditions of SmartCar Insure.
+4.1 Performance requirements
+NFR-001: The system should respond to normal user requests within 3 seconds under expected operating conditions.
+
+NFR-002: The system should support multiple users accessing the application simultaneously.
+
+NFR-003: The system should process ordinary customer and vehicle searches efficiently.
+
+NFR-004: Document processing should display a processing status while OCR and AI operations are running.
+
+NFR-005: The system should process claim records without unnecessarily delaying other users' operations.
+4.2 Security requirements
+NFR-006: All communication between clients and the backend shall use HTTPS.
+
+NFR-007: User passwords shall be stored using secure password hashing.
+
+NFR-008: The system shall enforce role-based access control.
+
+NFR-009: Sensitive customer information shall only be accessible to authorized users.
+
+NFR-010: The system shall protect against unauthorized access, injection attacks and common web vulnerabilities.
+
+NFR-011: Sensitive documents shall be stored securely and access shall be controlled.
+
+NFR-012: Important administrative and financial operations shall be recorded in audit logs.
+
+NFR-013: Authentication tokens shall have controlled expiration and renewal mechanisms.
+4.3 Reliability and availability
+NFR-014: The system shall maintain data consistency during important operations.
+
+NFR-015: The system should provide reliable database backup and recovery mechanisms.
+
+NFR-016: Failed payment operations shall not incorrectly activate insurance policies.
+
+NFR-017: Duplicate payment notifications shall not create duplicate financial transactions.
+
+NFR-018: The system should recover gracefully from temporary network or service failures.
+4.4 Usability
+NFR-019: The system shall provide a simple and understandable interface.
+
+NFR-020: The website shall support desktop, tablet and mobile screen sizes.
+
+NFR-021: The mobile application shall provide an accessible interface for customer operations.
+
+NFR-022: Users shall receive understandable error messages.
+
+NFR-023: The system should provide clear explanations of claim statuses and document verification results.
+4.5 Maintainability
+NFR-024: The backend shall use a modular architecture.
+
+NFR-025: The system shall separate business logic, API handling and data access.
+
+NFR-026: AI services shall be separated from the main insurance backend.
+
+NFR-027: The system shall support future insurance product and branch additions.
+
+NFR-028: The source code shall follow consistent naming, documentation and coding standards.
+4.6 Scalability
+NFR-029: The system architecture should support increasing numbers of customers, vehicles, policies and claims.
+
+NFR-030: The system should support additional branches without requiring a complete redesign.
+
+NFR-031: AI processing and document storage should be capable of scaling independently of the main application.
+4.7 Data integrity
+NFR-032: Each customer, vehicle, policy, payment and claim shall have a unique identifier.
+
+NFR-033: The system shall validate important data before saving it.
+
+NFR-034: Financial transaction records shall not be silently overwritten or deleted.
+
+NFR-035: Ownership changes and important policy changes shall maintain historical records.
+
+NFR-036: The system shall maintain traceability between customer, vehicle, policy and claim records.
+4.8 AI reliability and transparency
+NFR-037: AI recommendations shall include understandable explanations.
+
+NFR-038: The system shall distinguish between verified facts, automated predictions and unverified information.
+
+NFR-039: The system shall not present an AI-generated risk score as proof of fraud.
+
+NFR-040: AI models shall be evaluated using suitable validation data and appropriate performance metrics.
+
+NFR-041: Authorized employees shall be able to review and challenge AI-generated recommendations.
+
+NFR-042: Changes to AI models shall be versioned and recorded.
+
+Chapter Five: System Business Rules
+Business rules define the conditions under which insurance operations are allowed.
+ID	Business rule
+BR-001	Every customer must have a unique customer ID.
+BR-002	Every registered vehicle must have an ownership record.
+BR-003	A vehicle cannot have conflicting active ownership records.
+BR-004	Duplicate vehicle identifiers must be investigated.
+BR-005	A customer must provide required identification information.
+BR-006	Driving licence validity must be checked where required by the insurance product and applicable rules.
+BR-007	Every insurance policy must be associated with a customer and vehicle.
+BR-008	Premiums must be calculated using approved company pricing rules.
+BR-009	A policy must not become active until all required payment and authorization conditions are satisfied.
+BR-010	Every policy must have a defined coverage period.
+BR-011	A claim must be associated with an accident and an applicable insurance policy.
+BR-012	Policy eligibility must be evaluated using the accident date, policy terms and applicable coverage conditions.
+BR-013	Required supporting documents must be provided according to the claim type.
+BR-014	Police reports must be reviewed through an authorized verification process.
+BR-015	Surveyor reports must be submitted by assigned or authorized surveyors.
+BR-016	AI recommendations cannot independently approve or reject claims.
+BR-017	Suspicious documents must be referred for human review.
+BR-018	Claims must be approved or rejected by authorized officers.
+BR-019	Claim settlement must be based on an authorized decision.
+BR-020	Every important claim decision must have a recorded reason and responsible officer.
+BR-021	Financial transactions must have unique references.
+BR-022	Users must only access information permitted by their roles.
+BR-023	System administrators must not automatically receive business approval authority.
+BR-024	Important records must maintain an audit history.
+
+5.1 Claim status rules
+The system shall support the following claim lifecycle:
+Submitted
+Customer submits an accident claim.
+
+Initial Review
+Claims officer checks eligibility and documents.
+
+Investigation and Assessment
+Police report, surveyor and AI-supported checks.
+
+Pending Authorization
+Authorized claims manager reviews evidence.
+
+Approved
+Proceed to settlement.
+Rejected
+Record decision and reasons.
+
+
+Payment Processing → Settled
+
+Alternative states include Pending Documents, Under Investigation and Returned for Review.
+
+Chapter Six: External Interface Requirements
+6.1 User interface requirements
+The system shall provide the following interfaces.
+Interface	Main functions
+Public website	Information about insurance products and registration
+Customer portal	Customer profile, vehicles, policies, payments and claims
+Branch portal	Customer and vehicle registration, policy assistance
+Claims portal	Claim review, investigation and approval workflow
+Surveyor portal	Vehicle inspection and damage reports
+Police portal	Authorized accident report submission and verification
+Finance portal	Payment and settlement management
+Management portal	Business oversight and analytics
+System administration portal	Users, roles, branches and system configuration
+Mobile application	Customer insurance and accident-reporting services
+
+6.2 Software interfaces
+The system shall communicate through RESTful APIs.
+Interface	Purpose
+React frontend to Express backend	User operations and data exchange
+React Native to Express backend	Mobile application operations
+Express backend to MongoDB	Database operations
+Express backend to Python AI service	Document and claim analysis
+Backend to payment gateway	Payment initiation and verification
+Backend to SMS/email provider	Notifications
+Backend to document storage	Secure file upload and retrieval
+
+6.3 Hardware interfaces
+The system shall support:
+- Desktop and laptop computers.
+- Android smartphones.
+- Mobile phone cameras.
+- Internet-connected servers.
+- Printers for insurance certificates and reports.
+- Scanners for physical documents, where required.
+6.4 Communication interfaces
+The system shall use:
+- HTTPS for secure communication.
+- REST APIs for application communication.
+- JSON for structured data exchange.
+- Webhooks for supported external payment notifications.
+- Email and SMS for communication.
+- Secure file-transfer mechanisms for document handling.
+
+Chapter Seven: Use Case Specifications
+This section describes how different users interact with the system.
+7.1 Main use case diagram description
+The major actors and their use cases are:
+Actor	Use cases
+Customer	Register, log in, manage profile, register vehicle, purchase insurance, pay premium, report accident, track claim
+Branch employee	Register customer, verify documents, register vehicle, assist policy issuance
+Claims officer	Review claim, verify reports, request documents, assign surveyor, assess claim
+Surveyor	View assignments, inspect vehicle, submit damage report
+Police provider	Submit accident report, verify report
+Finance officer	Verify payment, record settlement, generate financial reports
+Claims manager	Review claim, approve, reject or request investigation
+Business administrator	Manage insurance operations and monitor reports
+System administrator	Manage users, roles, branches and technical configurations
+
+7.2 Detailed use cases
+UC-01: Customer registration
+Field	Description
+Use case ID	UC-01
+Actor	Customer
+Preconditions	Customer does not already have an account
+Trigger	Customer selects Register
+Main flow	Enter personal information → upload required documents → validate details → create account
+Alternative flow	Duplicate email or invalid information → display error
+Postcondition	Customer account is created with a unique ID
+
+UC-02: Register vehicle
+Field	Description
+Use case ID	UC-02
+Actor	Customer, branch employee
+Preconditions	Customer is authenticated
+Trigger	User selects Register Vehicle
+Main flow	Enter vehicle details → upload registration document → check duplicates → save vehicle → associate owner
+Alternative flow	Duplicate VIN or plate → flag for review
+Postcondition	Vehicle record is created and linked to the customer
+
+UC-03: Purchase insurance
+Field	Description
+Use case ID	UC-03
+Actor	Customer
+Preconditions	Customer and vehicle records exist
+Trigger	Customer selects an insurance package
+Main flow	Select vehicle → choose insurance → calculate premium → review terms → pay → complete required authorization → issue policy
+Alternative flow	Payment fails or verification is incomplete → policy remains pending
+Postcondition	Policy is issued and activated when all conditions are satisfied
+
+UC-04: Submit accident claim
+Field	Description
+Use case ID	UC-04
+Actor	Customer
+Preconditions	Customer has an eligible policy or the incident is otherwise eligible for recording
+Trigger	Customer selects Report Accident
+Main flow	Select vehicle and policy → enter accident details → upload evidence → submit
+Alternative flow	Missing required details → request completion
+Postcondition	Accident and claim records are created with a unique reference
+
+UC-05: Verify documents
+Field	Description
+Use case ID	UC-05
+Actor	AI service, branch employee, authorized reviewer
+Preconditions	Document is uploaded
+Trigger	Document is submitted for verification
+Main flow	Extract text → analyze fields → compare records → check suspicious indicators → produce result
+Alternative flow	Poor image quality or unavailable official source → mark Unverifiable or Manual Review
+Postcondition	Verification result and history are stored
+
+UC-06: Perform vehicle inspection
+Field	Description
+Use case ID	UC-06
+Actor	Surveyor
+Preconditions	Surveyor has an assigned inspection
+Trigger	Surveyor opens the assigned task
+Main flow	Inspect vehicle → record damages → upload photographs → estimate costs → submit report
+Alternative flow	Inspection cannot be completed → record reason and reschedule
+Postcondition	Inspection report is associated with the claim or vehicle
+
+UC-07: Explainable claim assessment
+Field	Description
+Use case ID	UC-07
+Actor	Claims officer, AI service
+Preconditions	Relevant claim information is available
+Trigger	Claims officer requests AI assessment
+Main flow	Collect claim data → evaluate rules and model → calculate risk indicators → generate explanation → display findings
+Alternative flow	Insufficient data → return an insufficient-data result
+Postcondition	AI assessment and explanations are stored
+
+UC-08: Approve or reject claim
+Field	Description
+Use case ID	UC-08
+Actor	Authorized claims manager
+Preconditions	Claim investigation is sufficiently complete
+Trigger	Manager opens claim awaiting authorization
+Main flow	Review documents → inspect survey report → examine AI explanation → make decision → record reason
+Alternative flow	Additional investigation required → return claim for review
+Postcondition	Claim decision is recorded
+
+UC-09: Process settlement
+Field	Description
+Use case ID	UC-09
+Actor	Finance officer
+Preconditions	Claim has been approved
+Trigger	Finance officer receives approved settlement
+Main flow	Review authorization → confirm amount → process payment → record transaction → update claim
+Alternative flow	Payment failure → retain processing status and investigate
+Postcondition	Successful payment is recorded and claim is marked Settled
+
+
+Chapter Eight: Data Requirements and Database Design
+The system will use MongoDB as its primary database.
+
+The database will contain separate collections for the main business entities.
+8.1 Main database collections
+Collection	Purpose
+users	Login credentials and account information
+customers	Customer personal information
+employees	Employee profiles and assignments
+branches	Branch information
+vehicles	Vehicle specifications
+ownerships	Vehicle ownership history
+vehicleInspections	Vehicle condition and inspection reports
+insuranceProducts	Insurance product definitions
+policies	Issued insurance policies
+premiumCalculations	Premium calculation records
+payments	Premium payment transactions
+documents	Uploaded document metadata
+documentVerifications	OCR and document verification results
+accidents	Accident information
+policeReports	Police accident reports
+claims	Claim records and status
+surveyorReports	Damage inspection and assessment
+claimAssessments	Claim investigation findings
+aiAssessments	AI predictions and explanations
+settlements	Approved claim payments
+notifications	System notifications
+auditLogs	Important system activities
+
+8.2 Main entity relationships
+Conceptual data relationship diagram
+CUSTOMER
+customerId, name, email, phone
+
+OWNERSHIP
+customerId, vehicleId, startDate, endDate
+
+VEHICLE
+vehicleId, VIN, plateNumber, model
+
+POLICY
+policyId, vehicleId, customerId, productId
+
+CLAIM
+claimId, policyId, accidentId, status
+POLICE REPORT
+accidentId, reportNumber
+SURVEYOR REPORT
+claimId, damage, estimatedCost
+AI ASSESSMENT
+claimId, riskScore, explanations
+SETTLEMENT
+claimId, amount, paymentStatus
+
+
+The diagram represents logical relationships. In MongoDB, these relationships can be implemented using references and selected embedded documents rather than relational foreign keys.
+8.3 Important data validation requirements
+- Email addresses must follow a valid format.
+- Phone numbers must follow configured country and operator validation rules.
+- Vehicle plate numbers must follow the applicable registration format.
+- VIN and chassis identifiers must be validated according to their applicable format.
+- Policy start dates must be consistent with the approved policy issuance process.
+- Expiry dates must be later than start dates.
+- Payment amounts must be non-negative and use the configured currency.
+- Claim records must reference valid policy and vehicle records.
+- AI assessment records must identify the model version used.
+8.4 Document storage requirements
+The database should store document metadata and secure storage references, rather than unnecessarily storing large binary files directly in ordinary document records.
+
+Each document record should include:
+- Document ID.
+- Document type.
+- Owner/customer ID.
+- Related vehicle, policy or claim ID.
+- File storage reference.
+- Uploading user.
+- Upload date.
+- Verification status.
+- File hash.
+- Access classification.
+
+Chapter Nine: AI and Explainable AI Requirements
+This chapter describes the project's most important research and implementation component.
+9.1 Document verification process
+The document verification module shall perform:
+1. Image quality checking.
+2. Image preprocessing.
+3. OCR text extraction.
+4. Document field identification.
+5. Expiry date validation.
+6. Cross-document consistency checking.
+7. Duplicate document detection.
+8. Suspicious alteration analysis.
+9. Verification result generation.
+10. Human review where required.
+9.2 Document verification output
+The output should contain:
+Field	Description
+documentId	Unique document identifier
+documentType	Type of uploaded document
+extractedData	OCR-extracted information
+expiryStatus	Valid, expired or unknown
+consistencyStatus	Match or mismatch
+tamperingIndicators	Detected suspicious image indicators
+officialVerification	Result from an authorized source, if available
+overallStatus	Verification result
+explanation	Reasons for the result
+reviewerId	Reviewing employee, if applicable
+
+9.3 Claim risk assessment
+The system should evaluate claim-related factors, including:
+- Policy status.
+- Policy coverage.
+- Accident date.
+- Accident location.
+- Vehicle identity.
+- Customer information.
+- Police report consistency.
+- Surveyor findings.
+- Supporting documents.
+- Historical claims, where suitable data is available.
+The model may use a classification approach to identify patterns associated with suspicious claims.
+
+Possible model approaches include:
+- Logistic Regression.
+- Decision Tree.
+- Random Forest.
+- Gradient Boosting.
+The final choice must be based on the available dataset and evaluation results, not assumed in advance.
+9.4 Explainability requirements
+The system shall:
+- Display the AI-generated recommendation.
+- Identify influential input factors.
+- Explain important inconsistencies.
+- Show supporting information.
+- Display the model version.
+- Identify missing information.
+- Allow an authorized officer to record a different decision.
+- Preserve the AI explanation and human decision in the audit history.
+Example of an explanation:
+
+"The claim has been flagged for further investigation because the accident location in the customer report differs from the submitted police report. The policy was active on the reported accident date, and the vehicle identification information matches."
+
+This is more useful than simply displaying a high-risk score.
+9.5 AI evaluation requirements
+The model should be evaluated using appropriate metrics:
+Metric	Purpose
+Accuracy	Overall correct predictions
+Precision	How many flagged claims are actually suspicious
+Recall	How many suspicious claims are identified
+F1-score	Balance between precision and recall
+Confusion matrix	Shows correct and incorrect classifications
+ROC-AUC	Measures discrimination between classes where appropriate
+
+The evaluation should consider the consequences of false positives and false negatives. A flagged claim must not automatically be treated as fraudulent.
+
+Chapter Ten: Testing and Acceptance Requirements
+10.1 Testing approach
+The system shall be tested using the following approaches.
+Testing type	Purpose
+Unit testing	Test individual functions and components
+Integration testing	Test communication between modules
+System testing	Test the complete application
+Security testing	Identify security vulnerabilities
+Performance testing	Evaluate response time and concurrent access
+Usability testing	Evaluate user experience
+AI model testing	Evaluate prediction and explanation quality
+User acceptance testing	Confirm that the system meets stakeholder requirements
+
+10.2 Sample acceptance test cases
+Test ID	Test scenario	Expected result
+TC-001	Register a customer with valid information	Account created
+TC-002	Register with an existing email	Duplicate registration prevented
+TC-003	Register a vehicle	Vehicle associated with customer
+TC-004	Register duplicate VIN	Duplicate flagged
+TC-005	Calculate insurance premium	Correct configured premium displayed
+TC-006	Complete premium payment	Payment recorded
+TC-007	Submit accident report	Claim reference generated
+TC-008	Upload expired licence	Expiry warning displayed
+TC-009	Upload mismatched vehicle document	Mismatch detected
+TC-010	Submit surveyor report	Report linked to claim
+TC-011	Request AI claim assessment	Recommendation and explanation generated
+TC-012	Unauthorized employee attempts claim approval	Access denied
+TC-013	Authorized manager approves claim	Decision recorded
+TC-014	Finance officer processes settlement	Settlement recorded
+TC-015	Customer tracks claim	Current permitted status displayed
+
+10.3 Acceptance criteria
+The system will be considered acceptable when:
+1. Customers can register and manage their profiles.
+2. Vehicles can be registered and linked to their owners.
+3. Insurance policies can be created, purchased and managed.
+4. Premium calculations follow approved business rules.
+5. Documents can be uploaded and processed.
+6. The system identifies configured document inconsistencies.
+7. Customers can submit accident reports.
+8. Claims can be assigned, investigated and assessed.
+9. Surveyors can submit inspection reports.
+10. AI can produce claim assessment recommendations with explanations.
+11. Authorized employees can make and record final decisions.
+12. Finance officers can record settlements.
+13. Users can access only permitted functions.
+14. Important activities are recorded in audit logs.
+15. The website and mobile application work as specified.
+
+Chapter Eleven: Requirements Traceability Matrix
+This matrix connects the project objectives with the system modules and requirements.
+Objective	System module	Requirement IDs
+Manage customers	Customer management	FR-001–FR-014
+Manage vehicles	Vehicle management	FR-015–FR-021
+Manage insurance	Policy management	FR-022–FR-034
+Manage payments	Finance	FR-035–FR-041
+Verify documents	Document intelligence	FR-042–FR-051
+Report accidents	Accident management	FR-052–FR-057
+Manage police reports	Police integration	FR-058–FR-063
+Process claims	Claims management	FR-064–FR-075
+Inspect vehicles	Surveyor management	FR-076–FR-081
+Identify suspicious claims	AI assessment	FR-082–FR-090
+Notify stakeholders	Notification	FR-091–FR-096
+Manage employees and branches	Administration	FR-097–FR-101
+Generate reports	Reporting	FR-102–FR-110
+
+
+Chapter Twelve: Future Enhancements
+The following features may be introduced in future versions:
+1. Integration with authorized Ethiopian government vehicle registration databases.
+2. Integration with official driving licence verification services.
+3. Direct police report verification.
+4. Integration with additional Ethiopian banks and payment providers.
+5. AI-assisted vehicle damage estimation from photographs.
+6. Advanced insurance fraud pattern analysis.
+7. Integration with vehicle repair garages.
+8. Digital insurance certificate verification using QR codes.
+9. Customer complaint and dispute management.
+10. Multilingual support, including Amharic and Afaan Oromo.
+11. Advanced branch performance analytics.
+12. Integration with external insurance industry platforms.
