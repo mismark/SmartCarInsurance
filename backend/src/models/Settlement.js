@@ -38,7 +38,18 @@ const settlementSchema = new mongoose.Schema(
 
 settlementSchema.pre('save', async function (next) {
   if (!this.transactionReference) {
-    this.transactionReference = `STL-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+    // Generate a unique reference with collision retry (up to 5 attempts)
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const ref = `STL-${Date.now()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      const exists = await this.constructor.findOne({ transactionReference: ref });
+      if (!exists) {
+        this.transactionReference = ref;
+        break;
+      }
+    }
+    if (!this.transactionReference) {
+      return next(new Error('Failed to generate a unique settlement reference after 5 attempts'));
+    }
   }
   next();
 });

@@ -211,6 +211,15 @@ const recordDecision = async (req, res, next) => {
 // @access  Private
 const getClaimDecisions = async (req, res, next) => {
   try {
+    // If caller is a customer, verify they own the claim (data-privacy guard)
+    if (req.user.role === 'customer') {
+      const claim = await Claim.findById(req.params.claimId).select('customer');
+      if (!claim) return error(res, 'Claim not found', 404);
+      if (claim.customer.toString() !== req.user._id.toString()) {
+        return error(res, 'Not authorized to view decisions for this claim', 403);
+      }
+    }
+
     const decisions = await ClaimDecision.find({ claim: req.params.claimId })
       .populate('decidedBy', 'firstName lastName role')
       .sort({ createdAt: -1 });

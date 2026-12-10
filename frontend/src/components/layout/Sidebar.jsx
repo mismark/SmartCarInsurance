@@ -13,6 +13,8 @@ const navByRole = {
   customer: [
     { to: '/dashboard', icon: HomeIcon, label: 'Dashboard' },
     { to: '/vehicles', icon: TruckIcon, label: 'My Vehicles' },
+    { to: '/products', icon: ShieldCheckIcon, label: 'Get Insured' },
+    { to: '/applications', icon: DocumentTextIcon, label: 'My Applications' },
     { to: '/policies', icon: ShieldCheckIcon, label: 'My Policies' },
     { to: '/claims', icon: ClipboardDocumentListIcon, label: 'My Claims' },
     { to: '/payments', icon: CurrencyDollarIcon, label: 'Payments' },
@@ -60,7 +62,7 @@ const navByRole = {
     { to: '/users', icon: UserGroupIcon, label: 'Users' },
     { to: '/customers', icon: UserGroupIcon, label: 'Customers' },
     { to: '/vehicles', icon: TruckIcon, label: 'Vehicles' },
-    { to: '/products', icon: CogIcon, label: 'Products' },
+    { to: '/products/manage', icon: CogIcon, label: 'Products' },
     { to: '/applications', icon: DocumentTextIcon, label: 'Applications' },
     { to: '/policies', icon: ShieldCheckIcon, label: 'Policies' },
     { to: '/payments', icon: CurrencyDollarIcon, label: 'Payments' },

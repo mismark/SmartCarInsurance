@@ -46,7 +46,7 @@ const Products = () => {
       setQuoteModal(null);
       setQuote(null);
       reset();
-      navigate('/applications');
+      navigate('/applications?submitted=1');
     } catch (err) { toast.error(getErrorMessage(err)); } finally { setApplyLoading(false); }
   };
 

@@ -25,6 +25,7 @@ import SubmitClaim from './pages/customer/SubmitClaim';
 import Claims from './pages/customer/Claims';
 import ClaimDetail from './pages/customer/ClaimDetail';
 import PolicyDetail from './pages/customer/PolicyDetail';
+import MyApplications from './pages/customer/MyApplications';
 
 // Employee / Admin
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
@@ -114,11 +115,11 @@ const ClaimDetailRouter = () => {
   return user.role === 'customer' ? <ClaimDetail /> : <ClaimReview />;
 };
 
-// Customer sees products; staff see the applications queue
+// Customer tracks their applications; staff see the applications queue
 const ApplicationsRouter = () => {
   const user = useAuthStore((s) => s.user);
   if (!user) return null;
-  return user.role === 'customer' ? <Products /> : <ManageApplications />;
+  return user.role === 'customer' ? <MyApplications /> : <ManageApplications />;
 };
 
 // Customer sees own payments; finance/admin see all
