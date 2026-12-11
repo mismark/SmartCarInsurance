@@ -134,6 +134,45 @@ const getPolicyClaims = async (req, res, next) => {
   }
 };
 
+// @desc    Suspend policy (FR-029)
+// @route   PUT /api/policies/:id/suspend
+// @access  Admin, Underwriter
+const suspendPolicy = async (req, res, next) => {
+  try {
+    const { reason } = req.body;
+    if (!reason || reason.trim().length < 5) {
+      return error(res, 'A documented reason is required to suspend a policy', 400);
+    }
+    const policy = await Policy.findById(req.params.id).populate('customer', 'email firstName');
+    if (!policy) return error(res, 'Policy not found', 404);
+    if (policy.status !== 'active') return error(res, 'Only active policies can be suspended', 400);
+
+    policy.status = 'suspended';
+    await policy.save();
+
+    await sendNotification({
+      userId: policy.customer._id,
+      title: 'Policy Suspended',
+      message: `Your policy ${policy.policyNumber} has been temporarily suspended. Reason: ${reason}. Contact us for assistance.`,
+      type: 'policy_cancelled',
+      relatedResource: 'Policy',
+      relatedResourceId: policy._id,
+      emailData: { email: policy.customer.email },
+    });
+
+    await AuditLog.create({
+      user: req.user._id,
+      action: 'SUSPEND_POLICY',
+      resource: 'Policy',
+      resourceId: policy._id,
+      details: reason,
+    });
+    return success(res, policy, 'Policy suspended');
+  } catch (err) {
+    next(err);
+  }
+};
+
 // @desc    Download policy document PDF (FR-027)
 // @route   GET /api/policies/:id/document
 // @access  Private (owner or staff)
@@ -168,4 +207,4 @@ const getPolicyDocument = async (req, res, next) => {
   }
 };
 
-module.exports = { getPolicies, getPolicy, cancelPolicy, renewPolicy, getPolicyClaims, getPolicyDocument };
+module.exports = { getPolicies, getPolicy, cancelPolicy, renewPolicy, getPolicyClaims, getPolicyDocument, suspendPolicy };

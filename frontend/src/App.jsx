@@ -6,6 +6,8 @@ import { formatDate, formatCurrency } from './utils/helpers';
 
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
 
 import AppLayout from './components/layout/AppLayout';
 import ProtectedRoute from './components/shared/ProtectedRoute';
@@ -27,6 +29,7 @@ import ClaimDetail from './pages/customer/ClaimDetail';
 import PolicyDetail from './pages/customer/PolicyDetail';
 import MyApplications from './pages/customer/MyApplications';
 import MySettlements from './pages/customer/MySettlements';
+import TransactionHistory from './pages/customer/TransactionHistory';
 
 // Employee / Admin
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
@@ -40,6 +43,7 @@ import ManageSettlements from './pages/employee/ManageSettlements';
 import ManagePolicies from './pages/employee/ManagePolicies';
 import ManageUsers from './pages/admin/ManageUsers';
 import ManageProducts from './pages/admin/ManageProducts';
+import ManageGarages from './pages/admin/ManageGarages';
 import CreateAssessment from './pages/employee/CreateAssessment';
 import Reports from './pages/employee/Reports';
 import AuditLogs from './pages/employee/AuditLogs';
@@ -57,6 +61,8 @@ const App = () => {
       {/* Public */}
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Protected app (all roles) */}
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
@@ -83,6 +89,8 @@ const App = () => {
         <Route path="/audit" element={<AuditLogs />} />
         <Route path="/settlements" element={<SettlementsRouter />} />
         <Route path="/my-settlements" element={<MySettlements />} />
+        <Route path="/transactions" element={<TransactionHistory />} />
+        <Route path="/garages" element={<ManageGarages />} />
         <Route path="/decisions" element={<ManageClaims />} />
         <Route path="/claims/manage" element={<ManageClaims />} />
         <Route path="/assessments" element={<ManageClaims />} />

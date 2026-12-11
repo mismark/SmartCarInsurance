@@ -7,6 +7,8 @@ export const authAPI = {
   getMe: () => api.get('/auth/me'),
   updateProfile: (data) => api.put('/auth/profile', data),
   changePassword: (data) => api.put('/auth/change-password', data),
+  forgotPassword: (data) => api.post('/auth/forgot-password', data),
+  resetPassword: (data) => api.put('/auth/reset-password', data),
 };
 
 // Users
@@ -52,6 +54,7 @@ export const policyAPI = {
   list: (params) => api.get('/policies', { params }),
   get: (id) => api.get(`/policies/${id}`),
   cancel: (id, data) => api.put(`/policies/${id}/cancel`, data),
+  suspend: (id, data) => api.put(`/policies/${id}/suspend`, data),
   renew: (id) => api.post(`/policies/${id}/renew`),
   claims: (id) => api.get(`/policies/${id}/claims`),
 };

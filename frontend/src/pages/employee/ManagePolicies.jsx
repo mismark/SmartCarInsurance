@@ -37,7 +37,9 @@ const ManagePolicies = () => {
   const [pages, setPages] = useState(1);
   const [status, setStatus] = useState('');
   const [cancelTarget, setCancelTarget] = useState(null);
+  const [suspendTarget, setSuspendTarget] = useState(null);
   const { register, handleSubmit, reset } = useForm();
+  const suspendForm = useForm();
 
   const load = async () => {
     setLoading(true);
@@ -64,7 +66,25 @@ const ManagePolicies = () => {
     } catch (err) { toast.error(getErrorMessage(err)); }
   };
 
-  const canCancel = ['admin', 'underwriter'].includes(user?.role);
+  const onSuspend = async (data) => {
+    try {
+      await policyAPI.suspend(suspendTarget._id, { reason: data.reason });
+      toast.success('Policy suspended');
+      setSuspendTarget(null);
+      suspendForm.reset();
+      load();
+    } catch (err) { toast.error(getErrorMessage(err)); }
+  };
+
+  const onRenew = async (policy) => {
+    try {
+      await policyAPI.renew(policy._id);
+      toast.success('Policy renewed successfully');
+      load();
+    } catch (err) { toast.error(getErrorMessage(err)); }
+  };
+
+  const canActOnPolicy = ['admin', 'underwriter'].includes(user?.role);
   const STATUSES = ['', 'active', 'expired', 'cancelled', 'suspended'];
 
   return (
@@ -110,8 +130,14 @@ const ManagePolicies = () => {
                         >
                           <DocumentArrowDownIcon className="w-4 h-4" />
                         </button>
-                        {canCancel && p.status === 'active' && (
+                        {canActOnPolicy && p.status === 'active' && (
+                          <button onClick={() => { setSuspendTarget(p); suspendForm.reset(); }} className="text-sm text-yellow-600 hover:underline">Suspend</button>
+                        )}
+                        {canActOnPolicy && p.status === 'active' && (
                           <button onClick={() => { setCancelTarget(p); reset(); }} className="text-sm text-red-600 hover:underline">Cancel</button>
+                        )}
+                        {(p.status === 'expired' || p.status === 'cancelled' || p.status === 'suspended') && (
+                          <button onClick={() => onRenew(p)} className="text-sm text-green-600 hover:underline font-medium">Renew</button>
                         )}
                       </div>
                     </td>
@@ -136,6 +162,22 @@ const ManagePolicies = () => {
           <div className="flex gap-3">
             <button type="button" onClick={() => { setCancelTarget(null); reset(); }} className="btn-secondary flex-1">Keep Policy</button>
             <button type="submit" className="btn-danger flex-1">Confirm Cancellation</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal isOpen={!!suspendTarget} onClose={() => { setSuspendTarget(null); suspendForm.reset(); }} title={`Suspend Policy ${suspendTarget?.policyNumber}`}>
+        <form onSubmit={suspendForm.handleSubmit(onSuspend)} className="space-y-4">
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm text-yellow-800">
+            Suspending temporarily deactivates this policy. The customer will be notified. You can renew it to restore coverage.
+          </div>
+          <div>
+            <label className="label">Suspension Reason *</label>
+            <textarea rows={3} className="input" placeholder="e.g. Payment dispute pending, compliance review…" {...suspendForm.register('reason', { required: 'Reason is required', minLength: { value: 10, message: 'Provide more detail' } })} />
+          </div>
+          <div className="flex gap-3">
+            <button type="button" onClick={() => { setSuspendTarget(null); suspendForm.reset(); }} className="btn-secondary flex-1">Cancel</button>
+            <button type="submit" className="bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-2 px-4 rounded-lg flex-1">Confirm Suspension</button>
           </div>
         </form>
       </Modal>
