@@ -1,30 +1,36 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { TruckIcon, ShieldCheckIcon, ClipboardDocumentListIcon, CurrencyDollarIcon } from '@heroicons/react/24/outline';
+import { TruckIcon, ShieldCheckIcon, ClipboardDocumentListIcon, CurrencyDollarIcon, BanknotesIcon } from '@heroicons/react/24/outline';
 import StatCard from '../../components/ui/StatCard';
 import useAuthStore from '../../store/authStore';
-import { vehicleAPI, policyAPI, claimAPI } from '../../api';
-import { formatDate } from '../../utils/helpers';
+import { vehicleAPI, policyAPI, claimAPI, paymentAPI, settlementAPI } from '../../api';
+import { formatDate, formatCurrency } from '../../utils/helpers';
 
 const CustomerDashboard = () => {
   const user = useAuthStore((s) => s.user);
-  const [stats, setStats] = useState({ vehicles: 0, activePolicies: 0, claims: 0 });
+  const [stats, setStats] = useState({ vehicles: 0, activePolicies: 0, claims: 0, totalPaid: 0, settledAmount: 0 });
   const [recentClaims, setRecentClaims] = useState([]);
   const [recentPolicies, setRecentPolicies] = useState([]);
 
   useEffect(() => {
     const load = async () => {
-      const [vehicles, policies, claims] = await Promise.all([
+      const [vehicles, policies, claims, payments] = await Promise.all([
         vehicleAPI.my(),
         policyAPI.list(),
         claimAPI.list(),
+        paymentAPI.list().catch(() => ({ data: { data: { payments: [] } } })),
       ]);
       const pol = policies.data.data?.policies || [];
       const clm = claims.data.data?.claims || [];
+      const pay = payments.data.data?.payments || [];
+      const totalPaid = pay.filter(p => p.status === 'verified').reduce((s, p) => s + (p.amount || 0), 0);
+      const settledAmount = clm.filter(c => c.status === 'settled').length;
       setStats({
         vehicles: (vehicles.data.data || []).length,
         activePolicies: pol.filter(p => p.status === 'active').length,
         claims: clm.length,
+        totalPaid,
+        settledAmount,
       });
       setRecentClaims(clm.slice(0, 5));
       setRecentPolicies(pol.slice(0, 5));
@@ -42,8 +48,8 @@ const CustomerDashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="My Vehicles" value={stats.vehicles} icon={TruckIcon} color="primary" />
         <StatCard label="Active Policies" value={stats.activePolicies} icon={ShieldCheckIcon} color="green" />
-        <StatCard label="Total Claims" value={stats.claims} icon={ClipboardDocumentListIcon} color="blue" />
-        <StatCard label="Payments" value="—" icon={CurrencyDollarIcon} color="yellow" />
+        <StatCard label="Total Claims" value={stats.claims} icon={ClipboardDocumentListIcon} color="blue" sub={`${stats.settledAmount} settled`} />
+        <StatCard label="Total Premiums Paid" value={formatCurrency(stats.totalPaid)} icon={CurrencyDollarIcon} color="yellow" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

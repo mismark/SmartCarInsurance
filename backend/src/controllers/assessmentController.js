@@ -1,6 +1,7 @@
 const Assessment = require('../models/Assessment');
 const Claim = require('../models/Claim');
 const AuditLog = require('../models/AuditLog');
+const { generateAssessmentDocument } = require('../utils/assessmentDocument');
 const { success, error } = require('../utils/apiResponse');
 
 // @desc    Create assessment
@@ -126,4 +127,41 @@ const getAssessment = async (req, res, next) => {
   }
 };
 
-module.exports = { createAssessment, submitAssessment, updateAssessment, getClaimAssessments, getAssessment };
+// @desc    Download assessment report PDF (FR-055)
+// @route   GET /api/assessments/:id/report
+// @access  Assessor, Claims Officer, Admin, Manager, Customer (own claim)
+const downloadReport = async (req, res, next) => {
+  try {
+    const assessment = await Assessment.findById(req.params.id)
+      .populate('assessor', 'firstName lastName email')
+      .populate({
+        path: 'claim',
+        populate: { path: 'vehicle', select: 'registrationNumber manufacturer model year vehicleType estimatedValue' },
+      });
+
+    if (!assessment) return error(res, 'Assessment not found', 404);
+
+    // Customers may only download reports for their own claims
+    if (req.user.role === 'customer') {
+      const claim = await (require('../models/Claim')).findById(assessment.claim._id).select('customer');
+      if (claim.customer.toString() !== req.user._id.toString()) {
+        return error(res, 'Not authorized', 403);
+      }
+    }
+
+    const claim = assessment.claim;
+    const vehicle = claim?.vehicle;
+    const fileName = `assessment-report-${claim?.claimNumber || assessment._id}.pdf`;
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+
+    const doc = generateAssessmentDocument(assessment, claim, vehicle, assessment.assessor);
+    doc.pipe(res);
+    doc.end();
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { createAssessment, submitAssessment, updateAssessment, getClaimAssessments, getAssessment, downloadReport };

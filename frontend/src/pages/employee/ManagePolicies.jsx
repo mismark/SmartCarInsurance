@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import { DocumentArrowDownIcon } from '@heroicons/react/24/outline';
 import { policyAPI } from '../../api';
 import { formatDate, formatCurrency, getErrorMessage } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
@@ -8,6 +9,25 @@ import Modal from '../../components/ui/Modal';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Pagination from '../../components/ui/Pagination';
 import useAuthStore from '../../store/authStore';
+
+const downloadPolicyDoc = async (policy) => {
+  try {
+    const token = localStorage.getItem('token');
+    const res = await fetch(`/api/policies/${policy._id}/document`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error('Download failed');
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `policy-${policy.policyNumber}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch {
+    toast.error('Could not download the policy document');
+  }
+};
 
 const ManagePolicies = () => {
   const user = useAuthStore(s => s.user);
@@ -82,9 +102,18 @@ const ManagePolicies = () => {
                     <td className="px-4 py-3 text-sm text-gray-500">{formatDate(p.endDate)}</td>
                     <td className="px-4 py-3"><Badge status={p.status} /></td>
                     <td className="px-4 py-3">
-                      {canCancel && p.status === 'active' && (
-                        <button onClick={() => { setCancelTarget(p); reset(); }} className="text-sm text-red-600 hover:underline">Cancel</button>
-                      )}
+                      <div className="flex items-center gap-2">
+                        <button
+                          onClick={() => downloadPolicyDoc(p)}
+                          className="text-primary-600 hover:text-primary-800"
+                          title="Download policy PDF"
+                        >
+                          <DocumentArrowDownIcon className="w-4 h-4" />
+                        </button>
+                        {canCancel && p.status === 'active' && (
+                          <button onClick={() => { setCancelTarget(p); reset(); }} className="text-sm text-red-600 hover:underline">Cancel</button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))}

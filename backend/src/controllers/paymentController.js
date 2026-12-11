@@ -3,6 +3,7 @@ const Policy = require('../models/Policy');
 const Application = require('../models/Application');
 const sendNotification = require('../utils/sendNotification');
 const AuditLog = require('../models/AuditLog');
+const { generateReceiptDocument } = require('../utils/receiptDocument');
 const { success, error } = require('../utils/apiResponse');
 
 // @desc    Record premium payment
@@ -67,6 +68,7 @@ const verifyPayment = async (req, res, next) => {
       type: 'payment_verified',
       relatedResource: 'Payment',
       relatedResourceId: payment._id,
+      emailData: { email: payment.application.customer.email },
     });
 
     await AuditLog.create({ user: req.user._id, action: 'VERIFY_PAYMENT', resource: 'Payment', resourceId: payment._id });
@@ -117,4 +119,34 @@ const getPayment = async (req, res, next) => {
   }
 };
 
-module.exports = { recordPayment, verifyPayment, getPayments, getPayment };
+module.exports = { recordPayment, verifyPayment, getPayments, getPayment, downloadReceipt };
+
+// @desc    Download payment receipt PDF (FR-035)
+// @route   GET /api/payments/:id/receipt
+// @access  Private (owner or staff)
+async function downloadReceipt(req, res, next) {
+  try {
+    const payment = await Payment.findById(req.params.id)
+      .populate('customer', 'firstName lastName email phone')
+      .populate('verifiedBy', 'firstName lastName')
+      .populate({ path: 'policy', populate: { path: 'product', select: 'name' } });
+
+    if (!payment) return error(res, 'Payment not found', 404);
+
+    // Customers can only download their own receipts
+    if (req.user.role === 'customer' && payment.customer._id.toString() !== req.user._id.toString()) {
+      return error(res, 'Not authorized', 403);
+    }
+    if (payment.status !== 'verified') return error(res, 'Receipt only available for verified payments', 400);
+
+    const fileName = `receipt-${payment.receiptNumber || payment.transactionReference}.pdf`;
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${fileName}"`);
+
+    const doc = generateReceiptDocument(payment, payment.customer, payment.policy);
+    doc.pipe(res);
+    doc.end();
+  } catch (err) {
+    next(err);
+  }
+}

@@ -59,6 +59,7 @@ const processSettlement = async (req, res, next) => {
       type: 'settlement_processed',
       relatedResource: 'Settlement',
       relatedResourceId: settlement._id,
+      emailData: { email: claim.customer.email },
     });
 
     await AuditLog.create({ user: req.user._id, action: 'PROCESS_SETTLEMENT', resource: 'Settlement', resourceId: settlement._id, details: `Amount: ${settlement.finalPaymentAmount} ETB` });
@@ -76,6 +77,8 @@ const getSettlements = async (req, res, next) => {
     const { status, page = 1, limit = 20 } = req.query;
     const filter = {};
     if (status) filter.status = status;
+    // Customers only see their own settlements
+    if (req.user.role === 'customer') filter.recipient = req.user._id;
 
     const total = await Settlement.countDocuments(filter);
     const settlements = await Settlement.find(filter)

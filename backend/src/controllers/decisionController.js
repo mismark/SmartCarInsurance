@@ -77,6 +77,7 @@ const appealClaim = async (req, res, next) => {
       type: 'claim_status_update',
       relatedResource: 'Claim',
       relatedResourceId: claim._id,
+      emailData: { email: claim.customer.email },
     });
 
     await AuditLog.create({ user: req.user._id, action: 'APPEAL_CLAIM', resource: 'Claim', resourceId: claim._id, details: reason });
@@ -160,6 +161,7 @@ const recordDecision = async (req, res, next) => {
         type: 'claim_approved',
         relatedResource: 'Claim',
         relatedResourceId: claim._id,
+        emailData: { email: claim.customer.email },
       });
     } else if (decision === 'rejected') {
       await ClaimDecision.create({
@@ -184,6 +186,7 @@ const recordDecision = async (req, res, next) => {
         type: 'claim_rejected',
         relatedResource: 'Claim',
         relatedResourceId: claim._id,
+        emailData: { email: claim.customer.email },
       });
     } else if (decision === 'escalated') {
       await ClaimDecision.create({

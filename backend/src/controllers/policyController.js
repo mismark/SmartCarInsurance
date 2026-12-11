@@ -74,6 +74,7 @@ const cancelPolicy = async (req, res, next) => {
       type: 'policy_cancelled',
       relatedResource: 'Policy',
       relatedResourceId: policy._id,
+      emailData: { email: policy.customer.email },
     });
 
     await AuditLog.create({ user: req.user._id, action: 'CANCEL_POLICY', resource: 'Policy', resourceId: policy._id, details: reason });

@@ -18,6 +18,7 @@ const navByRole = {
     { to: '/policies', icon: ShieldCheckIcon, label: 'My Policies' },
     { to: '/claims', icon: ClipboardDocumentListIcon, label: 'My Claims' },
     { to: '/payments', icon: CurrencyDollarIcon, label: 'Payments' },
+    { to: '/settlements', icon: BanknotesIcon, label: 'Settlements' },
     { to: '/notifications', icon: BellIcon, label: 'Notifications' },
   ],
   agent: [

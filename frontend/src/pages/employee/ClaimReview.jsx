@@ -181,7 +181,29 @@ const ClaimReview = () => {
               <div key={a._id} className="border rounded-lg p-3 mb-3">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-medium">{a.assessor?.firstName} {a.assessor?.lastName}</p>
-                  <Badge status={a.status} />
+                  <div className="flex items-center gap-3">
+                    <Badge status={a.status} />
+                    {a.status === 'submitted' && (
+                      <button
+                        className="text-xs text-primary-600 hover:underline"
+                        onClick={() => {
+                          const token = localStorage.getItem('token');
+                          fetch(`/api/assessments/${a._id}/report`, { headers: { Authorization: `Bearer ${token}` } })
+                            .then(r => r.blob())
+                            .then(blob => {
+                              const url = URL.createObjectURL(blob);
+                              const link = document.createElement('a');
+                              link.href = url;
+                              link.download = `assessment-report-${a._id}.pdf`;
+                              link.click();
+                              URL.revokeObjectURL(url);
+                            });
+                        }}
+                      >
+                        Download Report
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm mt-1">Total repair estimate: <b>{formatCurrency(a.totalEstimatedRepairCost)}</b></p>
                 {a.recommendedAction && <p className="text-xs text-gray-500">Action: {a.recommendedAction.replace(/_/g, ' ')}</p>}

@@ -26,6 +26,7 @@ import Claims from './pages/customer/Claims';
 import ClaimDetail from './pages/customer/ClaimDetail';
 import PolicyDetail from './pages/customer/PolicyDetail';
 import MyApplications from './pages/customer/MyApplications';
+import MySettlements from './pages/customer/MySettlements';
 
 // Employee / Admin
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
@@ -80,7 +81,8 @@ const App = () => {
         <Route path="/users" element={<ManageUsers />} />
         <Route path="/products/manage" element={<ManageProducts />} />
         <Route path="/audit" element={<AuditLogs />} />
-        <Route path="/settlements" element={<ManageSettlements />} />
+        <Route path="/settlements" element={<SettlementsRouter />} />
+        <Route path="/my-settlements" element={<MySettlements />} />
         <Route path="/decisions" element={<ManageClaims />} />
         <Route path="/claims/manage" element={<ManageClaims />} />
         <Route path="/assessments" element={<ManageClaims />} />
@@ -122,6 +124,13 @@ const ApplicationsRouter = () => {
   return user.role === 'customer' ? <MyApplications /> : <ManageApplications />;
 };
 
+// Customer sees own settlements; finance/admin see all
+const SettlementsRouter = () => {
+  const user = useAuthStore((s) => s.user);
+  if (!user) return null;
+  return user.role === 'customer' ? <MySettlements /> : <ManageSettlements />;
+};
+
 // Customer sees own payments; finance/admin see all
 const PaymentsRouter = () => {
   const user = useAuthStore((s) => s.user);
@@ -140,6 +149,25 @@ function MyPayments() {
       .finally(() => setLoading(false));
   }, []);
 
+  const downloadReceipt = async (payment) => {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/payments/${payment._id}/receipt`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) throw new Error();
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `receipt-${payment.receiptNumber || payment.transactionReference}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      import('react-hot-toast').then(({ default: toast }) => toast.error('Receipt not available yet'));
+    }
+  };
+
   if (loading) return <LoadingSpinner center />;
 
   return (
@@ -156,9 +184,17 @@ function MyPayments() {
                 <p className="text-xs text-gray-500">{formatDate(p.paymentDate)} • {p.paymentMethod?.replace('_', ' ')}</p>
                 {p.receiptNumber && <p className="text-xs text-gray-400">Receipt: {p.receiptNumber}</p>}
               </div>
-              <div className="text-right">
+              <div className="text-right flex flex-col items-end gap-1">
                 <p className="font-bold">{formatCurrency(p.amount)}</p>
                 <Badge status={p.status} />
+                {p.status === 'verified' && (
+                  <button
+                    onClick={() => downloadReceipt(p)}
+                    className="text-xs text-primary-600 hover:underline flex items-center gap-1 mt-1"
+                  >
+                    Download Receipt
+                  </button>
+                )}
               </div>
             </div>
           ))}

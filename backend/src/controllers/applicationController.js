@@ -133,6 +133,7 @@ const reviewApplication = async (req, res, next) => {
       type: decision === 'approved' ? 'policy_issued' : 'claim_status_update',
       relatedResource: 'Application',
       relatedResourceId: application._id,
+      emailData: { email: application.customer.email },
     });
 
     await AuditLog.create({ user: req.user._id, action: 'REVIEW_APPLICATION', resource: 'Application', resourceId: application._id, details: `Decision: ${decision}` });

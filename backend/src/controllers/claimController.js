@@ -77,6 +77,7 @@ const submitClaim = async (req, res, next) => {
       type: 'claim_submitted',
       relatedResource: 'Claim',
       relatedResourceId: claim._id,
+      emailData: { email: req.user.email },
     });
 
     await AuditLog.create({ user: req.user._id, action: 'SUBMIT_CLAIM', resource: 'Claim', resourceId: claim._id });
@@ -194,6 +195,7 @@ const requestAdditionalInfo = async (req, res, next) => {
       type: 'claim_info_request',
       relatedResource: 'Claim',
       relatedResourceId: claim._id,
+      emailData: { email: claim.customer.email },
     });
 
     return success(res, claim, 'Information requested from customer');
