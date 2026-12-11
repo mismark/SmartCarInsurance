@@ -1,5 +1,6 @@
 const Vehicle = require('../models/Vehicle');
 const AuditLog = require('../models/AuditLog');
+const { getRelativePath } = require('../config/multer');
 const { success, error } = require('../utils/apiResponse');
 
 // @desc    Register vehicle
@@ -18,7 +19,8 @@ const registerVehicle = async (req, res, next) => {
     }
 
     const owner = ownerId || req.user._id;
-    const photos = req.files ? req.files.map(f => f.path) : [];
+    // Save URL-safe relative paths so they're directly usable in <img src="...">
+    const photos = req.files ? req.files.map(f => getRelativePath(f)) : [];
 
     const vehicle = await Vehicle.create({
       owner,

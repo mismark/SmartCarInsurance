@@ -15,6 +15,20 @@ const createStorage = (folder) =>
     },
   });
 
+/**
+ * Returns the URL-safe relative path for a stored file.
+ * e.g. "/uploads/vehicles/1234567890.jpg"
+ * This is what gets saved to MongoDB and served by express.static.
+ */
+const getRelativePath = (file) => {
+  // Normalise to forward slashes and find /uploads/
+  const normalised = file.path.replace(/\\/g, '/');
+  const idx = normalised.indexOf('/uploads/');
+  if (idx !== -1) return normalised.substring(idx);
+  // Fallback: build from destination + filename
+  return `/uploads/${file.filename}`;
+};
+
 const fileFilter = (req, file, cb) => {
   const allowed = /jpeg|jpg|png|gif|pdf|doc|docx/;
   const ext = allowed.test(path.extname(file.originalname).toLowerCase());
@@ -47,3 +61,5 @@ exports.uploadAssessmentPhotos = multer({
   limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE) || 10485760 },
   fileFilter: imageFilter,
 });
+
+exports.getRelativePath = getRelativePath;

@@ -2,6 +2,7 @@ const Assessment = require('../models/Assessment');
 const Claim = require('../models/Claim');
 const AuditLog = require('../models/AuditLog');
 const { generateAssessmentDocument } = require('../utils/assessmentDocument');
+const { getRelativePath } = require('../config/multer');
 const { success, error } = require('../utils/apiResponse');
 
 // @desc    Create assessment
@@ -17,7 +18,7 @@ const createAssessment = async (req, res, next) => {
     const claim = await Claim.findById(claimId);
     if (!claim) return error(res, 'Claim not found', 404);
 
-    const photos = req.files ? req.files.map(f => f.path) : [];
+    const photos = req.files ? req.files.map(f => getRelativePath(f)) : [];
 
     const assessment = await Assessment.create({
       claim: claimId,

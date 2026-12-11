@@ -69,7 +69,7 @@ const App = () => {
         <Route path="/dashboard" element={<DashboardRouter />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/notifications" element={<Notifications />} />
-        <Route path="/vehicles" element={<Vehicles />} />
+        <Route path="/vehicles" element={<VehiclesRouter />} />
         <Route path="/policies" element={<Policies />} />
         <Route path="/policies/:id" element={<PolicyDetail />} />
         <Route path="/products" element={<Products />} />
@@ -102,6 +102,13 @@ const App = () => {
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
+};
+
+// Customers see their own vehicles; staff see management list
+const VehiclesRouter = () => {
+  const user = useAuthStore((s) => s.user);
+  if (!user) return null;
+  return user.role === 'customer' ? <Vehicles /> : <ManageVehicles />;
 };
 
 // Pick dashboard by role

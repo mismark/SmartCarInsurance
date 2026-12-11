@@ -4,6 +4,7 @@ const Policy = require('../models/Policy');
 const sendNotification = require('../utils/sendNotification');
 const AuditLog = require('../models/AuditLog');
 const User = require('../models/User');
+const { getRelativePath } = require('../config/multer');
 const { success, error } = require('../utils/apiResponse');
 
 // @desc    Submit claim
@@ -50,7 +51,7 @@ const submitClaim = async (req, res, next) => {
         uploadedBy: req.user._id,
         documentType: 'accident_photo',
         fileName: f.originalname,
-        filePath: f.path,
+        filePath: getRelativePath(f),
         fileSize: f.size,
         mimeType: f.mimetype,
       }));
