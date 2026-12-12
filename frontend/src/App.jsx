@@ -30,6 +30,7 @@ import PolicyDetail from './pages/customer/PolicyDetail';
 import MyApplications from './pages/customer/MyApplications';
 import MySettlements from './pages/customer/MySettlements';
 import TransactionHistory from './pages/customer/TransactionHistory';
+import IdentityVerification from './pages/customer/IdentityVerification';
 
 // Employee / Admin
 import EmployeeDashboard from './pages/employee/EmployeeDashboard';
@@ -44,6 +45,7 @@ import ManagePolicies from './pages/employee/ManagePolicies';
 import ManageUsers from './pages/admin/ManageUsers';
 import ManageProducts from './pages/admin/ManageProducts';
 import ManageGarages from './pages/admin/ManageGarages';
+import ManageIdentity from './pages/admin/ManageIdentity';
 import CreateAssessment from './pages/employee/CreateAssessment';
 import Reports from './pages/employee/Reports';
 import AuditLogs from './pages/employee/AuditLogs';
@@ -89,8 +91,10 @@ const App = () => {
         <Route path="/audit" element={<AuditLogs />} />
         <Route path="/settlements" element={<SettlementsRouter />} />
         <Route path="/my-settlements" element={<MySettlements />} />
-        <Route path="/transactions" element={<TransactionHistory />} />
-        <Route path="/garages" element={<ManageGarages />} />
+        <Route path="/transactions"  element={<TransactionHistory />} />
+        <Route path="/garages"       element={<ManageGarages />} />
+        <Route path="/identity"      element={<IdentityVerification />} />
+        <Route path="/identity/manage" element={<ManageIdentity />} />
         <Route path="/decisions" element={<ManageClaims />} />
         <Route path="/claims/manage" element={<ManageClaims />} />
         <Route path="/assessments" element={<ManageClaims />} />

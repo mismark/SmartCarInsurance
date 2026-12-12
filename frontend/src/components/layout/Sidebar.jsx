@@ -5,6 +5,7 @@ import {
   ClipboardDocumentListIcon, ShieldCheckIcon, UserGroupIcon,
   ChartBarIcon, CogIcon, BellIcon, WrenchScrewdriverIcon,
   ClipboardDocumentCheckIcon, BanknotesIcon, MagnifyingGlassIcon,
+  IdentificationIcon,
 } from '@heroicons/react/24/outline';
 import useAuthStore from '../../store/authStore';
 import { getRoleLabel } from '../../utils/helpers';
@@ -19,6 +20,7 @@ const navByRole = {
     { to: '/claims',        icon: ClipboardDocumentListIcon, label: 'My Claims' },
     { to: '/transactions',  icon: CurrencyDollarIcon,        label: 'Transactions' },
     { to: '/settlements',   icon: BanknotesIcon,             label: 'Settlements' },
+    { to: '/identity',      icon: IdentificationIcon,        label: 'Verify Identity' },
     { to: '/notifications', icon: BellIcon,                  label: 'Notifications' },
   ],
   agent: [
@@ -64,7 +66,8 @@ const navByRole = {
     { to: '/customers',       icon: UserGroupIcon,             label: 'Customers' },
     { to: '/vehicles',        icon: TruckIcon,                 label: 'Vehicles' },
     { to: '/products/manage', icon: CogIcon,                   label: 'Products' },
-    { to: '/garages',         icon: WrenchScrewdriverIcon,     label: 'Garages' },
+    { to: '/garages',          icon: WrenchScrewdriverIcon,     label: 'Garages' },
+    { to: '/identity/manage',  icon: IdentificationIcon,        label: 'Identity Reviews' },
     { to: '/applications',    icon: DocumentTextIcon,          label: 'Applications' },
     { to: '/policies',        icon: ShieldCheckIcon,           label: 'Policies' },
     { to: '/payments',        icon: CurrencyDollarIcon,        label: 'Payments' },

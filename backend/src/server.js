@@ -29,6 +29,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const reportRoutes = require('./routes/reportRoutes');
 const auditRoutes = require('./routes/auditRoutes');
 const garageRoutes = require('./routes/garageRoutes');
+const identityRoutes = require('./routes/identityRoutes');
 
 connectDB();
 
@@ -109,6 +110,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/garages', garageRoutes);
+app.use('/api/identity', identityRoutes);
 
 app.get('/api/health', (req, res) => {
   res.json({

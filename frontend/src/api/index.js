@@ -67,6 +67,16 @@ export const paymentAPI = {
   get: (id) => api.get(`/payments/${id}`),
 };
 
+// Identity Verification
+export const identityAPI = {
+  getMe:       ()     => api.get('/identity/me'),
+  submit:      (fd)   => api.post('/identity', fd, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  sendOTP:     ()     => api.post('/identity/send-otp'),
+  verifyOTP:   (data) => api.post('/identity/verify-otp', data),
+  list:        (params) => api.get('/identity', { params }),
+  review:      (id, data) => api.put(`/identity/${id}/review`, data),
+};
+
 // Garages
 export const garageAPI = {
   list: () => api.get('/garages'),
