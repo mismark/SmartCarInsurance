@@ -1,8 +1,13 @@
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { configure, isConfigured, cloudinary } = require('./cloudinary');
 
-const createStorage = (folder) =>
+// Configure Cloudinary on startup (if env vars are set)
+configure();
+
+// ── Disk storage (local dev fallback) ───────────────────────────────────────
+const createDiskStorage = (folder) =>
   multer.diskStorage({
     destination: (req, file, cb) => {
       const dir = path.join(process.env.UPLOAD_PATH || './uploads', folder);
@@ -16,50 +21,67 @@ const createStorage = (folder) =>
   });
 
 /**
- * Returns the URL-safe relative path for a stored file.
- * e.g. "/uploads/vehicles/1234567890.jpg"
- * This is what gets saved to MongoDB and served by express.static.
+ * Returns a URL-safe relative path for locally stored files.
+ * e.g.  /uploads/vehicles/1234567890.jpg
  */
 const getRelativePath = (file) => {
-  // Normalise to forward slashes and find /uploads/
-  const normalised = file.path.replace(/\\/g, '/');
+  if (file.path && file.path.startsWith('http')) return file.path; // already a URL (Cloudinary)
+  const normalised = (file.path || '').replace(/\\/g, '/');
   const idx = normalised.indexOf('/uploads/');
   if (idx !== -1) return normalised.substring(idx);
-  // Fallback: build from destination + filename
   return `/uploads/${file.filename}`;
 };
 
-const fileFilter = (req, file, cb) => {
-  const allowed = /jpeg|jpg|png|gif|pdf|doc|docx/;
-  const ext = allowed.test(path.extname(file.originalname).toLowerCase());
-  const mime = allowed.test(file.mimetype);
-  if (ext && mime) return cb(null, true);
-  cb(new Error('Only images and documents are allowed'));
+// ── Cloudinary storage ───────────────────────────────────────────────────────
+let CloudinaryStorage;
+try {
+  CloudinaryStorage = require('multer-storage-cloudinary').CloudinaryStorage;
+} catch (e) {
+  CloudinaryStorage = null;
+}
+
+const createCloudinaryStorage = (folder) => {
+  if (!CloudinaryStorage || !isConfigured()) return null;
+  return new CloudinaryStorage({
+    cloudinary,
+    params: {
+      folder: `smartcar-insure/${folder}`,
+      allowed_formats: ['jpg', 'jpeg', 'png', 'gif'],
+      transformation: [{ width: 1200, crop: 'limit', quality: 'auto' }],
+    },
+  });
 };
 
-const imageFilter = (req, file, cb) => {
-  const allowed = /jpeg|jpg|png|gif/;
-  const ext = allowed.test(path.extname(file.originalname).toLowerCase());
-  if (ext) return cb(null, true);
-  cb(new Error('Only image files are allowed'));
+// ── Build a multer instance for a given folder ───────────────────────────────
+const buildUploader = (folder, imageOnly = false) => {
+  const cloudStorage = createCloudinaryStorage(folder);
+  const storage = cloudStorage || createDiskStorage(folder);
+
+  const fileFilter = (req, file, cb) => {
+    const allowed = imageOnly ? /jpeg|jpg|png|gif/ : /jpeg|jpg|png|gif|pdf|doc|docx/;
+    const ext = allowed.test(path.extname(file.originalname).toLowerCase());
+    const mime = imageOnly
+      ? /image\//.test(file.mimetype)
+      : (allowed.test(file.mimetype) || /application\//.test(file.mimetype));
+    if (ext || mime) return cb(null, true);
+    cb(new Error(imageOnly ? 'Only image files are allowed' : 'Only images and documents are allowed'));
+  };
+
+  return multer({
+    storage,
+    limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE) || 10485760 },
+    fileFilter,
+  });
 };
 
-exports.uploadClaimDocs = multer({
-  storage: createStorage('claims'),
-  limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE) || 10485760 },
-  fileFilter,
-});
+// ── Exported uploaders ───────────────────────────────────────────────────────
+exports.uploadVehiclePhotos = buildUploader('vehicles', true);
+exports.uploadClaimDocs = buildUploader('claims', false);
+exports.uploadAssessmentPhotos = buildUploader('assessments', true);
 
-exports.uploadVehiclePhotos = multer({
-  storage: createStorage('vehicles'),
-  limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE) || 10485760 },
-  fileFilter: imageFilter,
-});
-
-exports.uploadAssessmentPhotos = multer({
-  storage: createStorage('assessments'),
-  limits: { fileSize: parseInt(process.env.MAX_FILE_SIZE) || 10485760 },
-  fileFilter: imageFilter,
-});
-
+/**
+ * Extract the final storable URL/path from a multer file object.
+ * - Cloudinary: file.path is already the full HTTPS URL
+ * - Disk: convert absolute path to /uploads/... relative URL
+ */
 exports.getRelativePath = getRelativePath;

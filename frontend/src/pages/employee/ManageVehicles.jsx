@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import { TruckIcon } from '@heroicons/react/24/outline';
 import { vehicleAPI } from '../../api';
 import { formatDate, formatCurrency, getErrorMessage } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
@@ -59,27 +60,49 @@ const ManageVehicles = () => {
             <table className="min-w-full divide-y divide-gray-100">
               <thead className="bg-gray-50 text-xs font-medium text-gray-500 uppercase">
                 <tr>
-                  {['Reg. No', 'Owner', 'Make/Model', 'Year', 'Value', 'Status', 'Actions'].map(h => (
+                  {['Photo', 'Reg. No', 'Owner', 'Make/Model', 'Year', 'Value', 'Status', 'Actions'].map(h => (
                     <th key={h} className="px-4 py-3 text-left">{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-50">
-                {vehicles.map(v => (
-                  <tr key={v._id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-medium">{v.registrationNumber}</td>
-                    <td className="px-4 py-3 text-sm">{v.owner?.firstName} {v.owner?.lastName}</td>
-                    <td className="px-4 py-3 text-sm">{v.manufacturer} {v.model}</td>
-                    <td className="px-4 py-3 text-sm">{v.year}</td>
-                    <td className="px-4 py-3 text-sm">{formatCurrency(v.estimatedValue)}</td>
-                    <td className="px-4 py-3"><Badge status={v.verificationStatus} /></td>
-                    <td className="px-4 py-3">
-                      {v.verificationStatus === 'pending' && (
-                        <button onClick={() => { setSelected(v); reset(); }} className="text-sm text-primary-600 hover:underline">Verify</button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {vehicles.map(v => {
+                  const thumb = v.photos?.[0];
+                  const thumbUrl = thumb
+                    ? (thumb.startsWith('http') ? thumb : thumb)
+                    : null;
+                  return (
+                    <tr key={v._id} className="hover:bg-gray-50">
+                      <td className="px-4 py-2">
+                        {thumbUrl ? (
+                          <img
+                            src={thumbUrl}
+                            alt={v.registrationNumber}
+                            className="w-14 h-10 object-cover rounded-lg border border-gray-200"
+                            onError={(e) => {
+                              e.target.style.display = 'none';
+                              e.target.nextSibling.style.display = 'flex';
+                            }}
+                          />
+                        ) : null}
+                        <div className={`w-14 h-10 rounded-lg bg-gray-100 items-center justify-center ${thumbUrl ? 'hidden' : 'flex'}`}>
+                          <TruckIcon className="w-5 h-5 text-gray-300" />
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-sm font-medium">{v.registrationNumber}</td>
+                      <td className="px-4 py-3 text-sm">{v.owner?.firstName} {v.owner?.lastName}</td>
+                      <td className="px-4 py-3 text-sm">{v.manufacturer} {v.model}</td>
+                      <td className="px-4 py-3 text-sm">{v.year}</td>
+                      <td className="px-4 py-3 text-sm">{formatCurrency(v.estimatedValue)}</td>
+                      <td className="px-4 py-3"><Badge status={v.verificationStatus} /></td>
+                      <td className="px-4 py-3">
+                        {v.verificationStatus === 'pending' && (
+                          <button onClick={() => { setSelected(v); reset(); }} className="text-sm text-primary-600 hover:underline">Verify</button>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
