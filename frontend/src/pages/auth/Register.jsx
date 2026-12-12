@@ -2,9 +2,39 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { ShieldCheckIcon } from '@heroicons/react/24/solid';
+import { ShieldCheckIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
 import useAuthStore from '../../store/authStore';
 import { getErrorMessage } from '../../utils/helpers';
+
+const PasswordField = ({ label, name, register: reg, errors, watch, placeholder }) => {
+  const [show, setShow] = useState(false);
+  const rules = name === 'confirmPassword'
+    ? { required: 'Required', validate: (v) => v === watch('password') || 'Passwords do not match' }
+    : { required: 'Required', minLength: { value: 6, message: 'Min 6 characters' } };
+
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <div className="relative">
+        <input
+          type={show ? 'text' : 'password'}
+          className="input pr-10"
+          placeholder={placeholder || '••••••••'}
+          {...reg(name, rules)}
+        />
+        <button
+          type="button"
+          onClick={() => setShow(v => !v)}
+          className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+          tabIndex={-1}
+        >
+          {show ? <EyeSlashIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
+        </button>
+      </div>
+      {errors[name] && <p className="text-xs text-red-500 mt-1">{errors[name].message}</p>}
+    </div>
+  );
+};
 
 const Register = () => {
   const { register: registerUser } = useAuthStore();
@@ -52,7 +82,12 @@ const Register = () => {
 
           <div>
             <label className="label">Email address</label>
-            <input type="email" className="input" placeholder="you@example.com" {...register('email', { required: 'Email is required', pattern: { value: /^\S+@\S+$/, message: 'Invalid email' } })} />
+            <input
+              type="email"
+              className="input"
+              placeholder="you@example.com"
+              {...register('email', { required: 'Email is required', pattern: { value: /^\S+@\S+$/, message: 'Invalid email' } })}
+            />
             {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
           </div>
 
@@ -61,17 +96,8 @@ const Register = () => {
             <input className="input" placeholder="+251 9XX XXX XXX" {...register('phone')} />
           </div>
 
-          <div>
-            <label className="label">Password</label>
-            <input type="password" className="input" {...register('password', { required: 'Required', minLength: { value: 6, message: 'Min 6 characters' } })} />
-            {errors.password && <p className="text-xs text-red-500 mt-1">{errors.password.message}</p>}
-          </div>
-
-          <div>
-            <label className="label">Confirm password</label>
-            <input type="password" className="input" {...register('confirmPassword', { required: 'Required', validate: (v) => v === watch('password') || 'Passwords do not match' })} />
-            {errors.confirmPassword && <p className="text-xs text-red-500 mt-1">{errors.confirmPassword.message}</p>}
-          </div>
+          <PasswordField label="Password" name="password" register={register} errors={errors} watch={watch} />
+          <PasswordField label="Confirm password" name="confirmPassword" register={register} errors={errors} watch={watch} />
 
           <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
             {loading ? 'Creating account…' : 'Create account'}

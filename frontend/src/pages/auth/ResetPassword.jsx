@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { ShieldCheckIcon } from '@heroicons/react/24/solid';
+import { ShieldCheckIcon, EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
 import { authAPI } from '../../api';
 import useAuthStore from '../../store/authStore';
 import { getErrorMessage } from '../../utils/helpers';
@@ -11,6 +11,8 @@ const ResetPassword = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const { updateUser } = useAuthStore();
   const { register, handleSubmit, watch, formState: { errors } } = useForm();
 
@@ -63,24 +65,34 @@ const ResetPassword = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label className="label">New password</label>
-            <input
-              type="password"
-              className="input"
-              placeholder="At least 6 characters"
-              {...register('newPassword', { required: 'Required', minLength: { value: 6, message: 'Min 6 characters' } })}
-            />
+            <div className="relative">
+              <input
+                type={showNew ? 'text' : 'password'}
+                className="input pr-10"
+                placeholder="At least 6 characters"
+                {...register('newPassword', { required: 'Required', minLength: { value: 6, message: 'Min 6 characters' } })}
+              />
+              <button type="button" onClick={() => setShowNew(v => !v)} className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600" tabIndex={-1}>
+                {showNew ? <EyeSlashIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
+              </button>
+            </div>
             {errors.newPassword && <p className="text-xs text-red-500 mt-1">{errors.newPassword.message}</p>}
           </div>
           <div>
             <label className="label">Confirm new password</label>
-            <input
-              type="password"
-              className="input"
-              {...register('confirmPassword', {
-                required: 'Required',
-                validate: (v) => v === watch('newPassword') || 'Passwords do not match',
-              })}
-            />
+            <div className="relative">
+              <input
+                type={showConfirm ? 'text' : 'password'}
+                className="input pr-10"
+                {...register('confirmPassword', {
+                  required: 'Required',
+                  validate: (v) => v === watch('newPassword') || 'Passwords do not match',
+                })}
+              />
+              <button type="button" onClick={() => setShowConfirm(v => !v)} className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600" tabIndex={-1}>
+                {showConfirm ? <EyeSlashIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
+              </button>
+            </div>
             {errors.confirmPassword && <p className="text-xs text-red-500 mt-1">{errors.confirmPassword.message}</p>}
           </div>
 

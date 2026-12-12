@@ -1,10 +1,35 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
+import { EyeIcon, EyeSlashIcon } from '@heroicons/react/24/solid';
 import useAuthStore from '../../store/authStore';
 import { authAPI, customerAPI } from '../../api';
-import { getErrorMessage } from '../../utils/helpers';
-import { getRoleLabel } from '../../utils/helpers';
+import { getErrorMessage, getRoleLabel } from '../../utils/helpers';
+
+// Reusable password input with show/hide toggle
+const PwInput = ({ label, formRegister, name, rules }) => {
+  const [show, setShow] = useState(false);
+  return (
+    <div>
+      <label className="label">{label}</label>
+      <div className="relative">
+        <input
+          type={show ? 'text' : 'password'}
+          className="input pr-10"
+          {...formRegister(name, rules)}
+        />
+        <button
+          type="button"
+          onClick={() => setShow(v => !v)}
+          className="absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600"
+          tabIndex={-1}
+        >
+          {show ? <EyeSlashIcon className="w-5 h-5" /> : <EyeIcon className="w-5 h-5" />}
+        </button>
+      </div>
+    </div>
+  );
+};
 
 const Profile = () => {
   const { user, updateUser } = useAuthStore();
@@ -62,19 +87,12 @@ const Profile = () => {
       <div className="card">
         <h2 className="font-semibold mb-4">Change Password</h2>
         <form onSubmit={pwForm.handleSubmit(onChangePw)} className="space-y-4">
-          <div>
-            <label className="label">Current password</label>
-            <input type="password" className="input" {...pwForm.register('currentPassword', { required: true })} />
-          </div>
-          <div>
-            <label className="label">New password</label>
-            <input type="password" className="input" {...pwForm.register('newPassword', { required: true, minLength: 6 })} />
-          </div>
-          <div>
-            <label className="label">Confirm new password</label>
-            <input type="password" className="input" {...pwForm.register('confirm', { required: true })} />
-          </div>
-          <button type="submit" disabled={changingPw} className="btn-primary">{changingPw ? 'Changing…' : 'Change Password'}</button>
+          <PwInput label="Current password" formRegister={pwForm.register} name="currentPassword" rules={{ required: true }} />
+          <PwInput label="New password" formRegister={pwForm.register} name="newPassword" rules={{ required: true, minLength: 6 }} />
+          <PwInput label="Confirm new password" formRegister={pwForm.register} name="confirm" rules={{ required: true }} />
+          <button type="submit" disabled={changingPw} className="btn-primary">
+            {changingPw ? 'Changing…' : 'Change Password'}
+          </button>
         </form>
       </div>
 
