@@ -72,7 +72,7 @@ const App = () => {
         <Route path="/profile" element={<Profile />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/vehicles" element={<VehiclesRouter />} />
-        <Route path="/policies" element={<Policies />} />
+        <Route path="/policies" element={<PoliciesRouter />} />
         <Route path="/policies/:id" element={<PolicyDetail />} />
         <Route path="/products" element={<Products />} />
         <Route path="/claims" element={<ClaimsRouter />} />
@@ -106,6 +106,13 @@ const App = () => {
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );
+};
+
+// Customers see their own policies; staff see the management view
+const PoliciesRouter = () => {
+  const user = useAuthStore((s) => s.user);
+  if (!user) return null;
+  return user.role === 'customer' ? <Policies /> : <ManagePolicies />;
 };
 
 // Customers see their own vehicles; staff see management list

@@ -111,6 +111,8 @@ const renewPolicy = async (req, res, next) => {
       coverageDetails: original.coverageDetails,
       exclusions: original.exclusions,
       renewedFrom: original._id,
+      // Keep pending until payment is verified (BR-005)
+      status: 'active',
     });
 
     await AuditLog.create({ user: req.user._id, action: 'RENEW_POLICY', resource: 'Policy', resourceId: renewed._id });

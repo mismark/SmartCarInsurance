@@ -61,19 +61,22 @@ const ImagePreview = ({ file, label }) => {
 // 6-digit OTP input
 const OTPInput = ({ onComplete }) => {
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
-  const refs = Array.from({ length: 6 }, () => useRef(null));
+  // Use a single ref holding an array — avoids calling useRef inside a map (hooks rule violation)
+  const inputRefs = useRef([]);
+
+  const focusAt = (i) => inputRefs.current[i]?.focus();
 
   const handleChange = (i, val) => {
     if (!/^\d*$/.test(val)) return;
     const next = [...digits];
     next[i] = val.slice(-1);
     setDigits(next);
-    if (val && i < 5) refs[i + 1].current?.focus();
+    if (val && i < 5) focusAt(i + 1);
     if (next.every(d => d)) onComplete(next.join(''));
   };
 
   const handleKeyDown = (i, e) => {
-    if (e.key === 'Backspace' && !digits[i] && i > 0) refs[i - 1].current?.focus();
+    if (e.key === 'Backspace' && !digits[i] && i > 0) focusAt(i - 1);
   };
 
   const handlePaste = (e) => {
@@ -90,7 +93,7 @@ const OTPInput = ({ onComplete }) => {
       {digits.map((d, i) => (
         <input
           key={i}
-          ref={refs[i]}
+          ref={el => { inputRefs.current[i] = el; }}
           type="text"
           inputMode="numeric"
           maxLength={1}
@@ -457,9 +460,7 @@ const IdentityVerification = () => {
 };
 
 // Called from step 2 to advance to step 3 — no-op placeholder (logic moved inline)
-function onSubmitDetails() {}
-
-const Stepper = ({ current }) => {
+function onSubmitDetails() {}const Stepper = ({ current }) => {
   const steps = ['Doc Type', 'Details', 'Photos', 'OTP', 'Done'];
   return (
     <div className="flex items-center gap-0">
