@@ -27,6 +27,7 @@ export const vehicleAPI = {
   list: (params) => api.get('/vehicles', { params }),
   get: (id) => api.get(`/vehicles/${id}`),
   update: (id, data) => api.put(`/vehicles/${id}`, data),
+  addPhotos: (id, formData) => api.put(`/vehicles/${id}/photos`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
   verify: (id, data) => api.put(`/vehicles/${id}/verify`, data),
 };
 

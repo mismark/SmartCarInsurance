@@ -86,7 +86,7 @@ const Policies = () => {
                   {p.status === 'active' && (
                     <Link to={`/claims/submit?policyId=${p._id}`} className="btn-primary text-sm">File Claim</Link>
                   )}
-                  {(p.status === 'expired') && (
+                  {['expired', 'cancelled', 'suspended'].includes(p.status) && (
                     <button onClick={() => handleRenew(p._id)} className="btn-success text-sm">Renew</button>
                   )}
                 </div>

@@ -136,4 +136,27 @@ const verifyVehicle = async (req, res, next) => {
   }
 };
 
-module.exports = { registerVehicle, getMyVehicles, getVehicles, getVehicle, updateVehicle, verifyVehicle };
+// @desc    Add photos to an existing vehicle
+// @route   PUT /api/vehicles/:id/photos
+// @access  Customer (own vehicle), Agent, Admin
+const addVehiclePhotos = async (req, res, next) => {
+  try {
+    const vehicle = await Vehicle.findById(req.params.id);
+    if (!vehicle) return error(res, 'Vehicle not found', 404);
+    if (req.user.role === 'customer' && vehicle.owner.toString() !== req.user._id.toString()) {
+      return error(res, 'Not authorized to update this vehicle', 403);
+    }
+    if (!req.files || req.files.length === 0) {
+      return error(res, 'No photos provided', 400);
+    }
+    const newPhotos = req.files.map(f => getRelativePath(f));
+    vehicle.photos = [...(vehicle.photos || []), ...newPhotos];
+    await vehicle.save();
+    await AuditLog.create({ user: req.user._id, action: 'ADD_VEHICLE_PHOTOS', resource: 'Vehicle', resourceId: vehicle._id });
+    return success(res, vehicle, `${newPhotos.length} photo(s) added`);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { registerVehicle, getMyVehicles, getVehicles, getVehicle, updateVehicle, verifyVehicle, addVehiclePhotos };

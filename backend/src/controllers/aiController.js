@@ -70,8 +70,9 @@ const analyzeClaim = async (req, res, next) => {
       aiDetectedPatterns: aiResult.detected_patterns || [],
     });
 
-    // Update claim status
-    if (claim.status === 'under_review' || claim.status === 'ai_analyzed') {
+    // Update claim status to ai_analyzed from any reviewable state
+    const reviewableStatuses = ['submitted', 'under_review', 'info_submitted', 'assessment_done', 'ai_analyzed'];
+    if (reviewableStatuses.includes(claim.status)) {
       claim.status = 'ai_analyzed';
       claim.statusHistory.push({ status: 'ai_analyzed', changedBy: req.user._id, note: `AI risk score: ${aiResult.risk_score.toFixed(2)} (${aiResult.risk_category})` });
       await claim.save();

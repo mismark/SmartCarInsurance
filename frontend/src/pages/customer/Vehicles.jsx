@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { PlusIcon, TruckIcon, ChevronLeftIcon, ChevronRightIcon, XMarkIcon, PhotoIcon } from '@heroicons/react/24/outline';
+import { PlusIcon, TruckIcon, ChevronLeftIcon, ChevronRightIcon, XMarkIcon, PhotoIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import { vehicleAPI } from '../../api';
 import { formatDate, formatCurrency, getErrorMessage } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
@@ -53,8 +53,8 @@ const Lightbox = ({ photos, startIndex, onClose }) => {
 };
 
 // Single vehicle card
-const VehicleCard = ({ v }) => {
-  const [lightbox, setLightbox] = useState(null); // null | index
+const VehicleCard = ({ v, onAddPhotos }) => {
+  const [lightbox, setLightbox] = useState(null);
   const photos = v.photos?.filter(Boolean) || [];
 
   return (
@@ -149,15 +149,26 @@ const VehicleCard = ({ v }) => {
         </div>
       )}
 
-      {/* Photo count */}
-      {photos.length > 0 && (
-        <button
-          onClick={() => setLightbox(0)}
-          className="mt-3 text-xs text-primary-600 hover:underline flex items-center gap-1"
-        >
-          <PhotoIcon className="w-4 h-4" /> View all {photos.length} photo{photos.length !== 1 ? 's' : ''}
-        </button>
-      )}
+      {/* Photo count + upload */}
+      <div className="mt-3 flex items-center gap-3">
+        {photos.length > 0 && (
+          <button
+            onClick={() => setLightbox(0)}
+            className="text-xs text-primary-600 hover:underline flex items-center gap-1"
+          >
+            <PhotoIcon className="w-4 h-4" /> View all {photos.length} photo{photos.length !== 1 ? 's' : ''}
+          </button>
+        )}
+        {onAddPhotos && (
+          <button
+            onClick={() => onAddPhotos(v)}
+            className="text-xs text-gray-500 hover:text-primary-600 flex items-center gap-1 ml-auto"
+          >
+            <ArrowUpTrayIcon className="w-4 h-4" />
+            {photos.length === 0 ? 'Add Photos' : 'More Photos'}
+          </button>
+        )}
+      </div>
 
       {/* Lightbox */}
       {lightbox !== null && (
@@ -179,8 +190,11 @@ const Vehicles = () => {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [photoModal, setPhotoModal] = useState(null); // vehicle to add photos to
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
+  const photoInputRef = useRef(null);
 
   const load = async () => {
     setLoading(true);
@@ -210,6 +224,22 @@ const Vehicles = () => {
     } finally { setSubmitting(false); }
   };
 
+  const onUploadPhotos = async (vehicleId, files) => {
+    if (!files?.length) return;
+    setUploadingPhoto(true);
+    try {
+      const fd = new FormData();
+      Array.from(files).forEach(f => fd.append('photos', f));
+      // Re-use the update endpoint — send existing data plus new photos
+      await vehicleAPI.addPhotos(vehicleId, fd);
+      toast.success(`${files.length} photo${files.length > 1 ? 's' : ''} uploaded!`);
+      setPhotoModal(null);
+      load();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally { setUploadingPhoto(false); }
+  };
+
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
@@ -232,7 +262,7 @@ const Vehicles = () => {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {vehicles.map(v => <VehicleCard key={v._id} v={v} />)}
+          {vehicles.map(v => <VehicleCard key={v._id} v={v} onAddPhotos={setPhotoModal} />)}
         </div>
       )}
 
@@ -321,6 +351,48 @@ const Vehicles = () => {
           </div>
         </form>
       </Modal>
+
+      {/* Add photos to existing vehicle modal */}
+      {photoModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setPhotoModal(null)} />
+          <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
+            <h2 className="text-lg font-semibold">
+              Add Photos — {photoModal.registrationNumber}
+            </h2>
+            <p className="text-sm text-gray-500">
+              Upload clear photos of your vehicle. They are stored permanently on Cloudinary.
+            </p>
+            <input
+              type="file"
+              accept="image/jpeg,image/png"
+              multiple
+              className="input"
+              onChange={e => {
+                const files = e.target.files;
+                if (files?.length) onUploadPhotos(photoModal._id, files);
+              }}
+              disabled={uploadingPhoto}
+            />
+            {uploadingPhoto && (
+              <p className="text-sm text-primary-600 flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-primary-400 border-t-primary-700 rounded-full animate-spin inline-block" />
+                Uploading to Cloudinary…
+              </p>
+            )}
+            <div className="flex gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setPhotoModal(null)}
+                className="btn-secondary flex-1"
+                disabled={uploadingPhoto}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
