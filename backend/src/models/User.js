@@ -15,6 +15,8 @@ const userSchema = new mongoose.Schema(
     },
     isActive: { type: Boolean, default: true },
     avatar: { type: String },
+    // Financial delegation limit for finance officers (ETB). 0 = no limit set.
+    approvalLimit: { type: Number, default: 0 },
     resetPasswordToken: String,
     resetPasswordExpire: Date,
     lastLogin: Date,

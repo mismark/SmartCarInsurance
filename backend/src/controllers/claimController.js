@@ -18,6 +18,15 @@ const submitClaim = async (req, res, next) => {
       thirdPartyDetails, policeReportNumber, witnessInfo,
     } = req.body;
 
+    // Server-side required-field validation (FR-043)
+    const missing = [];
+    if (!vehicleId)           missing.push('vehicleId');
+    if (!policyId)            missing.push('policyId');
+    if (!accidentDate)        missing.push('accidentDate');
+    if (!accidentLocation || accidentLocation.trim().length < 3) missing.push('accidentLocation');
+    if (!accidentDescription || accidentDescription.trim().length < 20) missing.push('accidentDescription (min 20 chars)');
+    if (missing.length) return error(res, `Missing required fields: ${missing.join(', ')}`, 400);
+
     // Validate policy is active on accident date
     const policy = await Policy.findById(policyId).populate('customer', 'email firstName');
     if (!policy) return error(res, 'Policy not found', 404);

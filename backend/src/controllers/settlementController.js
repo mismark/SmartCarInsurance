@@ -21,6 +21,12 @@ const processSettlement = async (req, res, next) => {
     const decision = await ClaimDecision.findOne({ claim: claim._id, decision: 'approved' }).sort({ createdAt: -1 });
     if (!decision) return error(res, 'No approved decision found for this claim', 404);
 
+    // FR-080: enforce per-officer financial delegation limit
+    const officer = await (require('../models/User')).findById(req.user._id).select('approvalLimit firstName lastName');
+    if (officer.approvalLimit > 0 && decision.approvedAmount > officer.approvalLimit) {
+      return error(res, `Settlement amount (ETB ${decision.approvedAmount.toLocaleString()}) exceeds your authorization limit of ETB ${officer.approvalLimit.toLocaleString()}. This settlement requires a manager or higher authority.`, 403);
+    }
+
     const existing = await Settlement.findOne({ claim: claim._id, status: 'processed' });
     if (existing) return error(res, 'Settlement already processed for this claim', 400);
 

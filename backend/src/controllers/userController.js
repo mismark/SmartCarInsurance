@@ -49,9 +49,9 @@ const getUser = async (req, res, next) => {
 // @access  Admin
 const createUser = async (req, res, next) => {
   try {
-    const { firstName, lastName, email, password, phone, role } = req.body;
+    const { firstName, lastName, email, password, phone, role, approvalLimit } = req.body;
     if (await User.findOne({ email })) return error(res, 'Email already in use', 400);
-    const user = await User.create({ firstName, lastName, email, password, phone, role });
+    const user = await User.create({ firstName, lastName, email, password, phone, role, approvalLimit: Number(approvalLimit) || 0 });
     if (role === 'customer') await Customer.create({ user: user._id });
     await AuditLog.create({ user: req.user._id, action: 'CREATE_USER', resource: 'User', resourceId: user._id });
     return success(res, { ...user.toObject(), password: undefined }, 'User created', 201);

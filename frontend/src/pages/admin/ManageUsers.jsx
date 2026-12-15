@@ -140,6 +140,13 @@ const ManageUsers = () => {
             <label className="label">Temporary Password *</label>
             <input type="password" className="input" {...register('password', { required: 'Required', minLength: 6 })} />
           </div>
+          <div>
+            <label className="label">
+              Financial Approval Limit (ETB)
+              <span className="text-gray-400 font-normal ml-1">— Finance Officers only. 0 = no limit set.</span>
+            </label>
+            <input type="number" min="0" className="input" defaultValue={0} {...register('approvalLimit', { min: 0 })} />
+          </div>
           <div className="flex gap-3">
             <button type="button" onClick={() => { setShowCreate(false); reset(); }} className="btn-secondary flex-1">Cancel</button>
             <button type="submit" className="btn-primary flex-1">Create User</button>
