@@ -413,6 +413,36 @@ const ClaimReview = () => {
                     ))}
                   </ul>
                 )}
+                {a.assessorNotes && (
+                  <p className="mt-2 text-xs text-gray-500 italic">"{a.assessorNotes}"</p>
+                )}
+                {/* Assessment photos */}
+                {a.assessmentPhotos?.length > 0 && (
+                  <div className="mt-3">
+                    <p className="text-xs text-gray-400 font-medium mb-1.5">ASSESSMENT PHOTOS ({a.assessmentPhotos.length})</p>
+                    <div className="flex gap-2 flex-wrap">
+                      {a.assessmentPhotos.map((photo, pi) => {
+                        const url = resolveDocUrl(photo);
+                        return (
+                          <a
+                            key={pi}
+                            href={url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block"
+                          >
+                            <img
+                              src={url}
+                              alt={`Assessment photo ${pi + 1}`}
+                              className="w-20 h-16 object-cover rounded-lg border border-gray-200 hover:opacity-80 transition-opacity cursor-zoom-in"
+                              onError={e => { e.target.style.display = 'none'; }}
+                            />
+                          </a>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -429,6 +459,14 @@ const ClaimReview = () => {
               <div className="space-y-2">
                 <button onClick={() => setDecisionModal(true)} className="btn-primary w-full">Record Decision</button>
                 <button onClick={() => setInfoModal(true)} className="btn-secondary w-full">Request Info</button>
+                {user?.role === 'assessor' && (
+                  <button
+                    onClick={() => navigate(`/claims/${id}/assess`)}
+                    className="btn-secondary w-full"
+                  >
+                    Create Assessment
+                  </button>
+                )}
               </div>
             </div>
           )}
