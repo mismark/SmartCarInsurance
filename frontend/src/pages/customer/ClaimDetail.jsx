@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { ChevronLeftIcon, PaperClipIcon, ScaleIcon } from '@heroicons/react/24/outline';
 import { claimAPI, decisionAPI } from '../../api';
-import { formatDate, formatDateTime, getErrorMessage } from '../../utils/helpers';
+import { formatDate, formatDateTime, getErrorMessage, resolveFileUrl } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Modal from '../../components/ui/Modal';
@@ -120,16 +120,7 @@ const ClaimDetail = () => {
         ) : (
           <div className="space-y-2">
             {documents.map(d => {
-              const BACKEND = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
-              const resolveUrl = (p) => {
-                if (!p) return '#';
-                if (p.startsWith('http')) return p;
-                if (p.startsWith('/uploads')) return `${BACKEND}${p}`;
-                const idx = p.indexOf('/uploads/');
-                if (idx !== -1) return `${BACKEND}${p.substring(idx)}`;
-                return `${BACKEND}/uploads/${p}`;
-              };
-              const url = resolveUrl(d.filePath);
+              const url = resolveFileUrl(d.filePath);
               const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(d.fileName || '');
               return (
                 <div key={d._id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-sm transition-shadow">

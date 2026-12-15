@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { IdentificationIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import { IdentificationIcon } from '@heroicons/react/24/outline';
 import { identityAPI } from '../../api';
-import { formatDate, getErrorMessage } from '../../utils/helpers';
+import { formatDate, getErrorMessage, resolveFileUrl } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
@@ -220,7 +220,7 @@ const DocImage = ({ label, src }) => {
       <div className="h-40 bg-gray-100 rounded-xl flex items-center justify-center text-gray-400 text-sm">Not uploaded</div>
     </div>
   );
-  const url = src.startsWith('http') ? src : src;
+  const url = resolveFileUrl(src);
   return (
     <div>
       <p className="text-xs text-gray-400 mb-1">{label}</p>
@@ -229,6 +229,7 @@ const DocImage = ({ label, src }) => {
           src={url}
           alt={label}
           className="h-40 w-full object-cover rounded-xl border border-gray-200 hover:opacity-90 transition-opacity cursor-zoom-in"
+          onError={e => { e.target.style.display = 'none'; }}
         />
       </a>
     </div>

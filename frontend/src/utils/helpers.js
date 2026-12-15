@@ -67,7 +67,20 @@ export const ROLES = {
 
 export const getRoleLabel = (role) => ROLES[role] || role;
 
-export const truncate = (str, n = 50) => str?.length > n ? str.slice(0, n) + '…' : str;
+/**
+ * Shared utility: resolve any stored file path to a usable URL.
+ * Works for Cloudinary HTTPS URLs, Render /uploads/ paths, and
+ * old Windows absolute paths from pre-Cloudinary uploads.
+ */
+export const resolveFileUrl = (filePath) => {
+  if (!filePath) return null;
+  if (filePath.startsWith('http')) return filePath;  // Cloudinary / external URL
+  const BACKEND = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+  if (filePath.startsWith('/uploads')) return `${BACKEND}${filePath}`;
+  const idx = filePath.indexOf('/uploads/');
+  if (idx !== -1) return `${BACKEND}${filePath.substring(idx)}`;
+  return `${BACKEND}/uploads/${filePath}`;
+};
 
 export const getErrorMessage = (err) =>
   err?.response?.data?.message || err?.message || 'An unexpected error occurred';

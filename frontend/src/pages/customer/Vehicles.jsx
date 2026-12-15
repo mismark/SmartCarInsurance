@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
 import { PlusIcon, TruckIcon, ChevronLeftIcon, ChevronRightIcon, XMarkIcon, PhotoIcon, ArrowUpTrayIcon } from '@heroicons/react/24/outline';
 import { vehicleAPI } from '../../api';
-import { formatDate, formatCurrency, getErrorMessage } from '../../utils/helpers';
+import { formatDate, formatCurrency, getErrorMessage, resolveFileUrl } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
 import EmptyState from '../../components/ui/EmptyState';
@@ -12,15 +12,8 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 const VEHICLE_TYPES = ['sedan', 'suv', 'pickup', 'minibus', 'bus', 'truck', 'motorcycle', 'other'];
 const FUEL_TYPES = ['petrol', 'diesel', 'electric', 'hybrid', 'other'];
 
-// Resolve a stored photo path to a displayable URL
-const photoUrl = (path) => {
-  if (!path) return null;
-  if (path.startsWith('http')) return path;
-  // Strip everything before /uploads/ and use the proxy
-  const idx = path.indexOf('/uploads/');
-  if (idx !== -1) return path.substring(idx);
-  return `/uploads/${path}`;
-};
+// Resolve a stored photo path to a displayable URL (Cloudinary or Render)
+const photoUrl = resolveFileUrl;
 
 // Full-screen photo lightbox
 const Lightbox = ({ photos, startIndex, onClose }) => {

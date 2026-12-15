@@ -8,7 +8,7 @@ import {
   XMarkIcon, MagnifyingGlassPlusIcon,
 } from '@heroicons/react/24/outline';
 import { claimAPI, aiAPI, assessmentAPI, decisionAPI } from '../../api';
-import { formatDate, formatDateTime, formatCurrency, getErrorMessage } from '../../utils/helpers';
+import { formatDate, formatDateTime, formatCurrency, getErrorMessage, resolveFileUrl } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Modal from '../../components/ui/Modal';
@@ -18,17 +18,9 @@ const BACKEND = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
 
 /**
  * Resolve a document filePath to a displayable URL.
- * - Cloudinary: already https://res.cloudinary.com/...  → use as-is
- * - Render/local disk: /uploads/claims/file.png → prefix with backend origin
+ * Uses the shared resolveFileUrl helper from utils.
  */
-const resolveDocUrl = (filePath) => {
-  if (!filePath) return null;
-  if (filePath.startsWith('http')) return filePath;          // Cloudinary
-  if (filePath.startsWith('/uploads')) return `${BACKEND}${filePath}`;  // Render disk
-  const idx = filePath.indexOf('/uploads/');
-  if (idx !== -1) return `${BACKEND}${filePath.substring(idx)}`;
-  return `${BACKEND}/uploads/${filePath}`;
-};
+const resolveDocUrl = resolveFileUrl;
 
 const IMAGE_EXTS = /\.(jpg|jpeg|png|gif|webp)$/i;
 const PDF_EXT   = /\.pdf$/i;
