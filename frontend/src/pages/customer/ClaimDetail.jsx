@@ -119,16 +119,50 @@ const ClaimDetail = () => {
           <p className="text-sm text-gray-500">No documents uploaded.</p>
         ) : (
           <div className="space-y-2">
-            {documents.map(d => (
-              <div key={d._id} className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg">
-                <PaperClipIcon className="w-4 h-4 text-gray-400" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{d.fileName}</p>
-                  <p className="text-xs text-gray-500">{d.documentType.replace(/_/g, ' ')} • {formatDate(d.createdAt)}</p>
+            {documents.map(d => {
+              const BACKEND = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+              const resolveUrl = (p) => {
+                if (!p) return '#';
+                if (p.startsWith('http')) return p;
+                if (p.startsWith('/uploads')) return `${BACKEND}${p}`;
+                const idx = p.indexOf('/uploads/');
+                if (idx !== -1) return `${BACKEND}${p.substring(idx)}`;
+                return `${BACKEND}/uploads/${p}`;
+              };
+              const url = resolveUrl(d.filePath);
+              const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(d.fileName || '');
+              return (
+                <div key={d._id} className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-sm transition-shadow">
+                  {isImg && (
+                    <a href={url} target="_blank" rel="noreferrer">
+                      <img
+                        src={url}
+                        alt={d.fileName}
+                        className="w-full h-40 object-cover hover:opacity-90 transition-opacity"
+                        onError={e => { e.target.style.display = 'none'; }}
+                      />
+                    </a>
+                  )}
+                  <div className="flex items-center gap-3 p-3 bg-gray-50">
+                    <PaperClipIcon className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{d.fileName}</p>
+                      <p className="text-xs text-gray-500 capitalize">
+                        {d.documentType.replace(/_/g, ' ')} • {formatDate(d.createdAt)}
+                      </p>
+                    </div>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs text-primary-600 hover:underline font-medium flex-shrink-0"
+                    >
+                      {isImg ? 'Full size' : 'Open'}
+                    </a>
+                  </div>
                 </div>
-                <a href={`/uploads/${d.filePath.split('/uploads/')[1]}`} target="_blank" rel="noreferrer" className="text-xs text-primary-600 hover:underline">View</a>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

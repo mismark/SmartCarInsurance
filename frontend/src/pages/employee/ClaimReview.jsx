@@ -2,13 +2,220 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import toast from 'react-hot-toast';
-import { ChevronLeftIcon, SparklesIcon } from '@heroicons/react/24/outline';
+import {
+  ChevronLeftIcon, SparklesIcon, PaperClipIcon,
+  DocumentTextIcon, PhotoIcon, ArrowDownTrayIcon,
+  XMarkIcon, MagnifyingGlassPlusIcon,
+} from '@heroicons/react/24/outline';
 import { claimAPI, aiAPI, assessmentAPI, decisionAPI } from '../../api';
 import { formatDate, formatDateTime, formatCurrency, getErrorMessage } from '../../utils/helpers';
 import Badge from '../../components/ui/Badge';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Modal from '../../components/ui/Modal';
 import useAuthStore from '../../store/authStore';
+
+const BACKEND = import.meta.env.VITE_API_URL?.replace('/api', '') || '';
+
+/**
+ * Resolve a document filePath to a displayable URL.
+ * - Cloudinary: already https://res.cloudinary.com/...  → use as-is
+ * - Render/local disk: /uploads/claims/file.png → prefix with backend origin
+ */
+const resolveDocUrl = (filePath) => {
+  if (!filePath) return null;
+  if (filePath.startsWith('http')) return filePath;          // Cloudinary
+  if (filePath.startsWith('/uploads')) return `${BACKEND}${filePath}`;  // Render disk
+  const idx = filePath.indexOf('/uploads/');
+  if (idx !== -1) return `${BACKEND}${filePath.substring(idx)}`;
+  return `${BACKEND}/uploads/${filePath}`;
+};
+
+const IMAGE_EXTS = /\.(jpg|jpeg|png|gif|webp)$/i;
+const PDF_EXT   = /\.pdf$/i;
+
+const isImage = (name) => IMAGE_EXTS.test(name || '');
+const isPDF   = (name) => PDF_EXT.test(name || '');
+
+const DOC_TYPE_ICONS = {
+  accident_photo:      PhotoIcon,
+  police_report:       DocumentTextIcon,
+  repair_estimate:     DocumentTextIcon,
+  medical_report:      DocumentTextIcon,
+  witness_statement:   DocumentTextIcon,
+  driving_license:     DocumentTextIcon,
+  vehicle_registration: DocumentTextIcon,
+  other:               PaperClipIcon,
+};
+
+// ── Full-screen doc viewer ───────────────────────────────────────────────────
+const DocViewer = ({ doc, onClose }) => {
+  if (!doc) return null;
+  const url = resolveDocUrl(doc.filePath);
+  const img = isImage(doc.fileName);
+  const pdf = isPDF(doc.fileName);
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/90 flex flex-col" onClick={onClose}>
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 bg-black/50" onClick={e => e.stopPropagation()}>
+        <div>
+          <p className="text-white font-medium">{doc.fileName}</p>
+          <p className="text-gray-400 text-xs capitalize">{doc.documentType?.replace(/_/g, ' ')}</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <a
+            href={url}
+            download={doc.fileName}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-1 text-sm text-white bg-primary-600 hover:bg-primary-700 px-3 py-1.5 rounded-lg"
+            onClick={e => e.stopPropagation()}
+          >
+            <ArrowDownTrayIcon className="w-4 h-4" /> Download
+          </a>
+          <button onClick={onClose} className="text-white hover:text-gray-300">
+            <XMarkIcon className="w-7 h-7" />
+          </button>
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="flex-1 flex items-center justify-center p-4 overflow-auto" onClick={e => e.stopPropagation()}>
+        {img && (
+          <img
+            src={url}
+            alt={doc.fileName}
+            className="max-h-[80vh] max-w-[90vw] rounded-xl object-contain shadow-2xl"
+          />
+        )}
+        {pdf && (
+          <iframe
+            src={url}
+            title={doc.fileName}
+            className="w-full max-w-4xl h-[80vh] rounded-xl bg-white"
+          />
+        )}
+        {!img && !pdf && (
+          <div className="text-center text-white space-y-4">
+            <DocumentTextIcon className="w-16 h-16 mx-auto text-gray-400" />
+            <p className="text-lg font-medium">{doc.fileName}</p>
+            <p className="text-gray-400 text-sm">Preview not available for this file type.</p>
+            <a href={url} target="_blank" rel="noreferrer"
+              className="btn-primary inline-flex items-center gap-2">
+              <ArrowDownTrayIcon className="w-4 h-4" /> Open / Download
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ── Documents panel (shown inside ClaimReview) ───────────────────────────────
+const DocumentsPanel = ({ documents }) => {
+  const [viewing, setViewing] = useState(null);
+  const docs = documents || [];
+
+  return (
+    <div className="card">
+      <h2 className="font-semibold mb-4 flex items-center gap-2">
+        <PaperClipIcon className="w-5 h-5 text-gray-400" />
+        Supporting Documents
+        <span className="text-xs text-gray-400 font-normal ml-1">({docs.length})</span>
+      </h2>
+
+      {docs.length === 0 ? (
+        <p className="text-sm text-gray-500">No documents uploaded for this claim.</p>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {docs.map(d => {
+            const url   = resolveDocUrl(d.filePath);
+            const img   = isImage(d.fileName);
+            const Icon  = DOC_TYPE_ICONS[d.documentType] || PaperClipIcon;
+
+            return (
+              <div
+                key={d._id}
+                className="border border-gray-200 rounded-xl overflow-hidden hover:shadow-md transition-shadow cursor-pointer group"
+                onClick={() => setViewing(d)}
+              >
+                {/* Image thumbnail or icon preview */}
+                {img ? (
+                  <div className="relative h-36 bg-gray-100 overflow-hidden">
+                    <img
+                      src={url}
+                      alt={d.fileName}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      onError={e => {
+                        e.target.style.display = 'none';
+                        e.target.nextSibling.style.display = 'flex';
+                      }}
+                    />
+                    {/* Fallback if image 404s */}
+                    <div className="absolute inset-0 items-center justify-center bg-gray-100 hidden">
+                      <PhotoIcon className="w-10 h-10 text-gray-300" />
+                    </div>
+                    {/* Hover overlay */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+                      <MagnifyingGlassPlusIcon className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="h-24 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center group-hover:from-primary-50 group-hover:to-primary-100 transition-colors">
+                    <Icon className="w-10 h-10 text-gray-400 group-hover:text-primary-500 transition-colors" />
+                  </div>
+                )}
+
+                {/* Document info */}
+                <div className="p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-gray-700 capitalize">
+                        {d.documentType?.replace(/_/g, ' ')}
+                      </p>
+                      <p className="text-xs text-gray-500 truncate mt-0.5">{d.fileName}</p>
+                    </div>
+                    <div className="flex gap-1 flex-shrink-0">
+                      <button
+                        onClick={e => { e.stopPropagation(); setViewing(d); }}
+                        className="p-1 rounded hover:bg-primary-50 text-primary-600"
+                        title="Preview"
+                      >
+                        <MagnifyingGlassPlusIcon className="w-4 h-4" />
+                      </button>
+                      <a
+                        href={url}
+                        download={d.fileName}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={e => e.stopPropagation()}
+                        className="p-1 rounded hover:bg-gray-100 text-gray-500"
+                        title="Download"
+                      >
+                        <ArrowDownTrayIcon className="w-4 h-4" />
+                      </a>
+                    </div>
+                  </div>
+                  {d.description && (
+                    <p className="text-xs text-gray-400 mt-1 italic truncate">{d.description}</p>
+                  )}
+                  {d.isVerified && (
+                    <span className="mt-1 inline-flex items-center gap-0.5 text-xs text-green-700 font-medium">
+                      ✓ Verified
+                    </span>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Full-screen viewer */}
+      {viewing && <DocViewer doc={viewing} onClose={() => setViewing(null)} />}
+    </div>
+  );
+};
 
 const ClaimReview = () => {
   const { id } = useParams();
@@ -219,18 +426,7 @@ const ClaimReview = () => {
           </div>
 
           {/* Documents */}
-          <div className="card">
-            <h2 className="font-semibold mb-3">Documents ({documents?.length || 0})</h2>
-            {(documents || []).map(d => (
-              <div key={d._id} className="flex items-center gap-2 py-2 border-b last:border-0 text-sm">
-                <span className="font-medium">{d.documentType.replace(/_/g, ' ')}</span>
-                <span className="text-gray-400">•</span>
-                <span className="text-gray-600 truncate flex-1">{d.fileName}</span>
-                <a href={`/uploads/${d.filePath.split('/uploads/')[1]}`} target="_blank" rel="noreferrer" className="text-primary-600 hover:underline text-xs">View</a>
-              </div>
-            ))}
-            {(!documents || documents.length === 0) && <p className="text-sm text-gray-500">No documents.</p>}
-          </div>
+          <DocumentsPanel documents={documents} />
         </div>
 
         {/* Right: actions + history */}
